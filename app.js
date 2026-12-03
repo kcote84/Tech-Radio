@@ -29,7 +29,6 @@ function render(){
 }
 for(const btn of document.querySelectorAll('[data-filter]'))btn.addEventListener('click',()=>{filter=btn.dataset.filter;document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(btn===b)));render()});
 for(const btn of document.querySelectorAll('[data-tab]'))btn.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(b=>{b.setAttribute('aria-pressed',String(btn===b));by(b.dataset.tab).hidden=b!==btn})});
-for(const [title,content] of fieldRows){const d=el('details'),body=el('div',undefined,'body');body.append(el('p',content));d.append(el('summary',title),body);by('notes').append(d);}
 search.addEventListener('input',render);render();
 const update=()=>{const a=parseMeasurement(by('first').value),b=parseMeasurement(by('second').value);const d=b-a;by('delta').textContent=Number.isFinite(d)?(d>0?'+':'')+fmt.format(d)+' dB : '+(d===0?'même niveau':d>0?'niveau en hausse':'niveau en baisse')+'.':'Entre deux lectures en dBm.';};
 for(const id of ['first','second'])by(id).addEventListener('input',update);

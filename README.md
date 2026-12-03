@@ -1,6 +1,6 @@
 # Radio Terrain
 
-Aide-mémoire indépendant en français canadien pour consulter 16 bandes LTE, 14 bandes 5G NR et 8 fiches terrain. On peut rechercher une fréquence en MHz, comparer deux lectures en dBm et lire un cap ou un azimut sur la boussole. Le catalogue est public et indépendant de Bell et des fabricants.
+Cet aide-mémoire en français canadien présente trois onglets sous l’en-tête. **Bandes** permet de rechercher une fréquence parmi 16 bandes LTE et 14 bandes 5G NR. **Calculs** compare deux lectures en dBm. **Boussole** affiche un cap et l’écart vers un azimut cible. Le catalogue est public et indépendant de Bell et des fabricants.
 
 ## Installer l’app
 
@@ -12,9 +12,9 @@ Ouvre le site en HTTPS sur ton téléphone et touche **Installer l’app** en ha
 
 La mention **Installée** remplace le bouton au lancement en mode autonome (`display-mode: standalone` ou `navigator.standalone`) et lorsque la page reçoit `appinstalled`. Dans un onglet ordinaire, notamment Safari, une installation antérieure ou effectuée dans un autre navigateur peut être invisible. Le choix d’installation appartient au navigateur et à la personne qui le confirme. [Documentation Chromium](https://developer.chrome.com/docs/modern-web-guidance/guides/pwa/install-web-app)
 
-## Consulter les fiches hors ligne
+## Utiliser les trois onglets hors ligne
 
-Ouvre l’app une première fois en ligne et attends **Prêt hors ligne** dans l’en-tête. Les bandes, les filtres, les fiches, le calcul, la boussole manuelle et l’aide à l’installation restent disponibles après rechargement sans réseau. Les documents de référence externes nécessitent une connexion.
+Ouvre l’app une première fois en ligne et attends **Prêt hors ligne** dans l’en-tête. Les bandes, les filtres, le calcul, la boussole manuelle et l’aide à l’installation restent disponibles après rechargement sans réseau. Les documents de référence externes nécessitent une connexion.
 
 ## Mises à jour automatiques
 
@@ -58,7 +58,7 @@ npm test
 
 La suite ouvre l’app sous `/Tech-Radio/` dans Chromium et WebKit à 390 px. Elle vérifie aussi le bouton Installer, n78 et 3550 MHz. Les tests de mise à jour servent deux versions sur la même origine avec de vrais service workers. Ils retardent un fichier, renvoient une ancienne ressource avec HTTP 200, interrompent un téléchargement et arrêtent le serveur pour vérifier le redémarrage hors ligne. Les tests de boussole simulent les permissions et les mesures des capteurs. Le cadran, les commandes et le stockage hors ligne s’exécutent dans les navigateurs du PC.
 
-Pour inclure la migration de la version publique 1.1, définir la variable d’environnement `RADIO_TERRAIN_PREVIOUS` avec sa référence Git locale, par exemple `9263d453`, puis exécuter `npm test`. Les tests lisent cette version dans Git et la servent en mémoire.
+Pour tester le passage de 1.2.0 à 1.2.1, définir la variable d’environnement `RADIO_TERRAIN_PREVIOUS` sur `258d4ede` (version publique 1.2.0), puis exécuter `npm test`. Les tests lisent cette version dans Git et la servent en mémoire.
 
 ### Préparer les ressources d’une version
 

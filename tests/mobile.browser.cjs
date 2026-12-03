@@ -60,7 +60,31 @@ async function checkSearch(page) {
   assert.deepEqual(await page.locator('#results summary .badge:last-child').allTextContents(), Array(4).fill('UL + DL'));
 }
 
-test('390 px sur Chromium et WebKit, bouton en haut, fiche n78 et recherche 3550', async t => {
+async function checkThreeTabs(page) {
+  const nav = page.locator('header + main > nav:first-child');
+  const buttons = nav.getByRole('button');
+  assert.deepEqual(await buttons.allTextContents(), ['Bandes', 'Calculs', 'Boussole']);
+  assert.equal(await page.locator('.hero, #field, #notes').count(), 0);
+  assert.equal(new Set(await buttons.evaluateAll(items => items.map(item => item.offsetTop))).size, 1);
+  const activePanel = () => page.locator('main > section:visible').getAttribute('id');
+  assert.equal(await activePanel(), 'bands');
+  await checkSearch(page);
+  await nav.getByRole('button', {name:'Calculs'}).click();
+  assert.equal(await activePanel(), 'tools');
+  await page.getByLabel('Lecture de référence (dBm)').fill('-85');
+  await page.getByLabel('Nouvelle lecture (dBm)').fill('-90');
+  assert.match(await page.locator('#delta').innerText(), /-5 dB/);
+  await nav.getByRole('button', {name:'Boussole'}).click();
+  assert.equal(await activePanel(), 'compass');
+  await page.getByRole('button', {name:'Mode manuel'}).click();
+  await page.locator('#manual-heading').fill('120');
+  assert.equal(await page.locator('#compass-reading').innerText(), '120° · SE');
+  await nav.getByRole('button', {name:'Bandes'}).click();
+  assert.equal(await activePanel(), 'bands');
+  assert.equal(await page.locator('#search').inputValue(), '3550');
+}
+
+test('390 px sur Chromium et WebKit, en-tête et trois onglets utilisables', async t => {
   for (const [name, browser, device] of [['Chromium', chrome, android], ['WebKit', safariEngine, iphone]]) {
     await t.test(name, async t => {
       const { page } = await openApp(t, browser, device);
@@ -69,11 +93,12 @@ test('390 px sur Chromium et WebKit, bouton en haut, fiche n78 et recherche 3550
       assert.equal(await page.evaluate(() => innerWidth), 390);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
       assert.ok(bounds && bounds.y >= 0 && bounds.width >= 350 && bounds.height >= 48);
-      assert.ok(bounds.y + bounds.height <= (await page.locator('h1').boundingBox()).y);
+      assert.ok(await page.getByRole('heading', {name:'Radio Terrain', level:1}).isVisible());
+      assert.ok(bounds.y + bounds.height <= (await page.getByRole('navigation', {name:'Sections'}).boundingBox()).y);
       if (process.env.RADIO_TERRAIN_CAPTURES) {
         await page.screenshot({ path: path.join(process.env.RADIO_TERRAIN_CAPTURES, name + '-390.png') });
       }
-      await checkSearch(page);
+      await checkThreeTabs(page);
     });
   }
 });
@@ -204,26 +229,23 @@ test('lancement iOS avec navigator.standalone', async t => {
 });
 
 test('hors ligne réel, serveur arrêté, rechargement depuis le service worker', async t => {
-  const { page, context, stopServer } = await openApp(t, chrome, android, ignoreNativeOffer);
-  await page.getByText('Prêt hors ligne', { exact: true }).waitFor();
-  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
-  await stopServer();
-  await context.setOffline(true);
-  const response = await page.reload({ waitUntil: 'load' });
-  assert.ok(response.ok() && response.fromServiceWorker());
-  assert.equal(await page.evaluate(() => navigator.onLine), false);
-  const networkReachable = await page.evaluate(() => fetch('./network-probe').then(() => true, () => false));
-  assert.equal(networkReachable, false);
-  await checkSearch(page);
-  await installButton(page).click();
-  assert.ok(await page.locator('[data-platform=android]').isVisible());
-  await page.getByRole('button', { name: 'Fermer l’aide' }).click();
-  await page.getByRole('button', { name: 'Fiches terrain' }).click();
-  assert.equal(await page.locator('#notes details').count(), 8);
-  await page.getByText('Voir le signal sur un Pixel', { exact: true }).click();
-  assert.match(await page.locator('#notes details[open]').innerText(), /État de la SIM/);
-  await page.getByRole('button', { name: 'Calculs' }).click();
-  await page.getByLabel('Lecture de référence (dBm)').fill('-85');
-  await page.getByLabel('Nouvelle lecture (dBm)').fill('-90');
-  assert.match(await page.locator('#delta').innerText(), /-5 dB/);
+  for (const [name, browser, device, platform] of [['Chromium', chrome, android, 'android'], ['WebKit', safariEngine, iphone, 'ios']]) {
+    await t.test(name, async t => {
+      const {page, context, stopServer} = await openApp(t, browser, device, ignoreNativeOffer);
+      await page.getByText('Prêt hors ligne', {exact:true}).waitFor();
+      await stopServer();
+      if (name === 'Chromium') {
+        await context.setOffline(true);
+        assert.equal(await page.evaluate(() => navigator.onLine), false);
+      }
+      const response = await page.reload();
+      assert.ok(response.ok() && response.fromServiceWorker());
+      const networkReachable = await page.evaluate(() => fetch('./network-probe').then(() => true, () => false));
+      assert.equal(networkReachable, false);
+      await installButton(page).click();
+      assert.ok(await page.locator('[data-platform=' + platform + ']').isVisible());
+      await page.getByRole('button', {name:'Fermer l’aide'}).click();
+      await checkThreeTabs(page);
+    });
+  }
 });

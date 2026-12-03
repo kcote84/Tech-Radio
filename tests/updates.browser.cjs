@@ -171,21 +171,26 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
   });
 
   if (process.env.RADIO_TERRAIN_PREVIOUS) {
-    test(name + ' : migration du site publié 1.1 vers la livraison locale', {timeout: 40000}, async t => {
+    test(name + ' : migration de la version publique précédente vers ' + version, {timeout: 40000}, async t => {
+      const ref = process.env.RADIO_TERRAIN_PREVIOUS;
+      const previousVersion = JSON.parse(execFileSync('git', ['show', ref + ':package.json'])).version;
+      const tracked = new Set(execFileSync('git', ['ls-tree', '--name-only', ref], {encoding:'utf8'}).trimEnd().split(/\r?\n/));
       const old = new Map();
-      for (const file of ['sw.js','index.html','styles.css','install.js','data.js','app.js','manifest.webmanifest','icon-192.png','icon-512.png']) {
-        old.set(file, execFileSync('git', ['show', process.env.RADIO_TERRAIN_PREVIOUS + ':' + file]));
+      for (const file of first.keys()) {
+        if (tracked.has(file)) old.set(file, execFileSync('git', ['show', ref + ':' + file]));
       }
       let release = old;
       const site = await startSite(t, file => release.get(file));
       const {page, context} = await openApp(t, engines[name], device, undefined, site);
       await controlled(page);
+      assert.equal(await page.locator('footer small').innerText(), 'VERSION ' + previousVersion + ' · RÉFÉRENCE PUBLIQUE');
+      assert.ok(await page.getByRole('button', {name:'Fiches terrain'}).isVisible());
+      assert.ok(await page.locator('.hero').isVisible());
       const origin = await startSearch(page);
       const witness = await outsideScope(context, site.url);
       release = first;
       const arriving = await context.newPage();
       await arriving.goto(site.url);
-      await arriving.getByRole('button', { name: 'Boussole' }).waitFor();
       await waiting(arriving);
       await intact(page, origin);
       await arriving.close();
@@ -195,6 +200,9 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
       await offline(context, witness);
       const reopened = await context.newPage();
       assert.ok((await reopened.goto(site.url)).fromServiceWorker());
+      assert.equal(await reopened.locator('footer small').innerText(), 'VERSION ' + version + ' · RÉFÉRENCE PUBLIQUE');
+      assert.deepEqual(await reopened.locator('header + main > nav:first-child button').allTextContents(), ['Bandes', 'Calculs', 'Boussole']);
+      assert.equal(await reopened.locator('.hero, #field, #notes').count(), 0);
       await reopened.getByRole('button', {name:'Boussole'}).click();
       await reopened.getByRole('button', {name:'Mode manuel'}).click();
       await reopened.locator('#manual-heading').fill('120');

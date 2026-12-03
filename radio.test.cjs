@@ -1,20 +1,18 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { bandRows, fieldRows } = require('./data.js');
+const { bandRows } = require('./data.js');
 const { lookup, frequency, parseMeasurement } = require('./app.js');
 const { buildRelease, readAsset } = require('./scripts/release.cjs');
 const { readHeading, cardinal, shortestTurn, parseAzimuth } = require('./compass.js');
 
 const bandsFor = (query, technique = 'all') => lookup(query, technique, bandRows).map(row => row[0]);
 
-test('30 bandes uniques et 8 fiches publiques', () => {
+test('30 bandes publiques uniques', () => {
   assert.equal(bandRows.filter(([id]) => id.startsWith('B')).length, 16);
   assert.equal(bandRows.filter(([id]) => id.startsWith('n')).length, 14);
   assert.equal(new Set(bandRows.map(row => row[0])).size, 30);
-  assert.equal(new Set(fieldRows.map(row => row[0])).size, 8);
-  assert.equal(fieldRows.length, 8);
-  assert.doesNotMatch(JSON.stringify(fieldRows), /[*#]{2,}\d+[*#]{2,}/);
+  assert.doesNotMatch(JSON.stringify(bandRows), /[*#]{2,}\d+[*#]{2,}/);
   for (const [id, name, mode, up, down] of bandRows) {
     assert.ok(name && down[0] < down[1], id);
     assert.ok(['FDD', 'TDD', 'SDL'].includes(mode), id);
