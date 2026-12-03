@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { bandRows, fieldRows } = require('./data.js');
 const { lookup, frequency, parseMeasurement } = require('./app.js');
+const { buildRelease, readAsset } = require('./scripts/release.cjs');
+const { readHeading, cardinal, shortestTurn, parseAzimuth } = require('./compass.js');
 
 const bandsFor = (query, technique = 'all') => lookup(query, technique, bandRows).map(row => row[0]);
 
@@ -56,12 +58,35 @@ test('portée relative du manifeste, mode autonome, icônes et ressources hors l
   assert.equal(manifest.scope, './');
   assert.equal(manifest.display, 'standalone');
   for (const { src, sizes } of manifest.icons) {
-    const png = fs.readFileSync(src);
+    const png = fs.readFileSync(src.split('?')[0]);
     assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a');
     assert.equal(png.readUInt32BE(16) + 'x' + png.readUInt32BE(20), sizes);
   }
-  const worker = fs.readFileSync('./sw.js', 'utf8');
-  for (const asset of ['index.html', 'styles.css', 'install.js', 'data.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']) {
-    assert.ok(worker.includes('./' + asset), asset);
+  for (const [file, expected] of buildRelease(require('./package.json').version)) {
+    assert.ok(expected.equals(readAsset(file)), file + ' — exécuter npm run release:assets');
   }
+});
+
+test('boussole, références absolues, précision et orientation de l’écran', () => {
+  assert.equal(readHeading({ alpha: 40, absolute: false }), null);
+  assert.equal(readHeading({ type: 'deviceorientationabsolute', alpha: null, absolute: true }), null);
+  assert.equal(readHeading({ webkitCompassHeading: 20, webkitCompassAccuracy: -1 }), null);
+  assert.equal(readHeading({ webkitCompassHeading: -1 }), null);
+  assert.equal(readHeading({ alpha: 1, absolute: true }).degrees, 359);
+  assert.equal(readHeading({ alpha: 0, absolute: true }).degrees, 0);
+  assert.equal(readHeading({ webkitCompassHeading: 359.8 }).degrees, 0);
+  assert.equal(readHeading({ webkitCompassHeading: 270 }, 90).degrees, 0);
+  assert.equal(readHeading({ alpha: 90, beta: 0, gamma: 0, absolute: true }, 90).degrees, 0);
+  assert.equal(readHeading({ alpha: 0, beta: 90, gamma: 0, absolute: true }), null);
+  assert.deepEqual([0,45,90,135,180,225,270,315,359].map(cardinal), ['N','NE','E','SE','S','SO','O','NO','N']);
+});
+
+test('azimut facultatif, limites et rotation la plus courte', () => {
+  for (const value of ['', '-1', '360', '12.5', '1e2']) assert.equal(parseAzimuth(value), null);
+  assert.equal(parseAzimuth('0'), 0);
+  assert.equal(parseAzimuth('359'), 359);
+  assert.equal(shortestTurn(359, 0), 1);
+  assert.equal(shortestTurn(0, 359), -1);
+  assert.equal(shortestTurn(300, 120), -180);
+  assert.equal(shortestTurn(120, 120), 0);
 });

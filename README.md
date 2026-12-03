@@ -1,6 +1,6 @@
 # Radio Terrain
 
-Aide-mémoire indépendant en français canadien pour consulter 16 bandes LTE, 14 bandes 5G NR et 8 fiches terrain. La recherche accepte un nom de bande ou une fréquence en MHz. Un outil calcule aussi l’écart en dB entre deux lectures en dBm. Le catalogue est public et indépendant de Bell et des fabricants.
+Aide-mémoire indépendant en français canadien pour consulter 16 bandes LTE, 14 bandes 5G NR et 8 fiches terrain. On peut rechercher une fréquence en MHz, comparer deux lectures en dBm et lire un cap ou un azimut sur la boussole. Le catalogue est public et indépendant de Bell et des fabricants.
 
 ## Installer l’app
 
@@ -14,7 +14,22 @@ La mention **Installée** remplace le bouton au lancement en mode autonome (`dis
 
 ## Consulter les fiches hors ligne
 
-Ouvre l’app une première fois en ligne et attends **Prêt hors ligne** dans l’en-tête. Les bandes, les filtres, les fiches, le calcul et l’aide à l’installation restent disponibles après rechargement sans réseau. Les documents de référence externes nécessitent une connexion.
+Ouvre l’app une première fois en ligne et attends **Prêt hors ligne** dans l’en-tête. Les bandes, les filtres, les fiches, le calcul, la boussole manuelle et l’aide à l’installation restent disponibles après rechargement sans réseau. Les documents de référence externes nécessitent une connexion.
+
+## Mises à jour automatiques
+
+À l’ouverture, au retour au premier plan, à la restauration d’une page par le navigateur et à la reconnexion, l’app vérifie le service worker en arrière-plan avec `updateViaCache: 'none'`. Tu peux continuer à utiliser la recherche, les filtres et la boussole pendant le téléchargement.
+
+Le navigateur prépare un cache distinct pour la nouvelle version. Chaque fichier doit arriver au complet et correspondre à son empreinte SHA-256. Si le réseau coupe ou qu’un serveur renvoie un fichier périmé, la version active continue de fonctionner. Le prochain contrôle réessaie. Une fois la mise à jour prête, elle prend effet après fermeture de la dernière fenêtre ou du dernier onglet utilisant l’ancienne version. Le rechargement forcé d’une recherche en cours est ainsi évité. [Cycle de vie du service worker](https://web.dev/articles/service-worker-lifecycle)
+
+## Boussole
+
+Ouvre **Boussole**, pose le téléphone à plat et vise avec le bord supérieur de l’écran. Touche **Activer** pour démarrer le capteur et répondre à la demande du navigateur, si elle apparaît. Le cadran affiche le cap de 0 à 359° et l’une des huit directions. **Désactiver**, changer d’onglet dans l’app ou passer en arrière-plan coupe l’écoute. Le calcul reste sur l’appareil. La boussole n’utilise ni le GPS, ni un serveur, ni un historique des mesures.
+
+- Sur iPhone, un `webkitCompassHeading` valide indique le **nord magnétique**. Une précision négative invalide la mesure. L’app signale aussi une précision faible lorsque l’incertitude annoncée atteint ±45°, la largeur d’un secteur du cadran. [Documentation du capteur Apple](https://developer.apple.com/documentation/webkitjs/deviceorientationevent/1804769-webkitcompassaccuracy)
+- Avec les événements standard, seules les mesures portant `absolute === true` et un angle valide alimentent le cadran. L’affichage indique **Référence du nord non confirmée** car l’API reçue ne précise pas la nature du nord. La rotation de l’écran est prise en compte. [Orientation de l’appareil — W3C](https://www.w3.org/TR/orientation-event/)
+- En cas de refus, de capteur absent, de mesure inutilisable ou après cinq secondes sans cap absolu valide, le cadran peut s’utiliser en **Mode manuel**. Près du métal ou d’un aimant, éloigne-toi et reprends la lecture.
+- Pour viser une direction, entre un **azimut cible** de 0 à 359°. Par exemple, depuis 359°, une cible de 0° demande 1° à droite. Laisse le champ vide pour lire uniquement le cap.
 
 ## Vérification du catalogue
 
@@ -41,8 +56,16 @@ npx playwright-core install chromium webkit
 npm test
 ```
 
-La suite ouvre l’app sous `/radio-terrain/` en Chromium et WebKit à 390 px. Elle vérifie les parcours d’installation, le clavier, n78 et la recherche 3550. Les choix du dialogue système et les signaux de lancement autonome sont simulés. Le test hors ligne installe le vrai service worker, arrête le serveur, coupe le réseau du navigateur, recharge l’app et réutilise le catalogue.
+La suite ouvre l’app sous `/Tech-Radio/` dans Chromium et WebKit à 390 px. Elle vérifie aussi le bouton Installer, n78 et 3550 MHz. Les tests de mise à jour servent deux versions sur la même origine avec de vrais service workers. Ils retardent un fichier, renvoient une ancienne ressource avec HTTP 200, interrompent un téléchargement et arrêtent le serveur pour vérifier le redémarrage hors ligne. Les tests de boussole simulent les permissions et les mesures des capteurs. Le cadran, les commandes et le stockage hors ligne s’exécutent dans les navigateurs du PC.
+
+Pour inclure la migration de la version publique 1.1, définir la variable d’environnement `RADIO_TERRAIN_PREVIOUS` avec sa référence Git locale, par exemple `9263d453`, puis exécuter `npm test`. Les tests lisent cette version dans Git et la servent en mémoire.
+
+### Préparer les ressources d’une version
+
+1. Incrémenter la version dans `package.json` et le fichier de verrouillage, par exemple avec `npm version minor --no-git-tag-version`. Pour un nouveau fichier nécessaire hors ligne, compléter la liste dans `scripts/release.cjs`.
+2. Exécuter `npm run release:assets`. Cette commande inscrit la version dans les URL de ressources et le pied de page, ajoute les empreintes des scripts et du CSS dans le HTML, puis génère la liste des empreintes dans `sw.js`. Le cache est identifié par le périmètre de l’app, sa version et l’empreinte du lot. Le manifeste conserve son identifiant et son URL de démarrage.
+3. Exécuter `npm test` et commiter les ressources et les métadonnées générées ensemble. Le test d’intégrité signale tout fichier qui doit être régénéré. Les fins de ligne des ressources texte sont fixées à LF pour que les octets testés sous Windows correspondent aux octets publiés par Pages.
 
 ## Publication
 
-Dans les paramètres Pages de GitHub, choisir **Deploy from a branch**, la branche **main** et le dossier **/(root)**. Le manifeste et les ressources utilisent des chemins relatifs au site. À chaque modification des fichiers mis en cache, mettre à jour la version dans `sw.js`. [Configurer la source de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+Le dépôt public est `kcote84/Tech-Radio`. GitHub Pages publie la racine de `main`. Les chemins de la PWA sont relatifs à `/Tech-Radio/`. [Ouvrir Radio Terrain](https://kcote84.github.io/Tech-Radio/) · [Configurer la source de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)

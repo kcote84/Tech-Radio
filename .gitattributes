@@ -1,0 +1,6 @@
+# Les empreintes du précache portent sur les octets servis par GitHub Pages.
+*.html text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.webmanifest text eol=lf
+*.png binary

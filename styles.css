@@ -43,7 +43,32 @@
 #install-help ol { padding-inline-start: 1.5em; line-height: 1.5; }
 #install-help li + li { margin-top: .5em; }
 #install-help li::marker { color: var(--mint); font-weight: 700; }
+.compass-layout { display: grid; grid-template-columns: minmax(210px, 1fr) 1.25fr; gap: 24px; align-items: center; }
+.compass-instrument { display: grid; justify-items: center; gap: 5px; }
+.compass-face {
+  position: relative;
+  width: min(100%, 250px);
+  aspect-ratio: 1;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--card) 64%, transparent 65%),
+              repeating-conic-gradient(var(--border) 0deg 1deg, var(--card) 1deg 15deg);
+}
+.compass-face b { position: absolute; transform: translate(-50%, -50%); font: 700 1rem ui-monospace, monospace; }
+.compass-face b:first-child, #compass-reading { color: var(--mint); }
+#compass-needle { position: absolute; inset: 19%; }
+#compass-needle::before, #compass-needle::after {
+  content: ''; position: absolute; inset: 0; background: var(--mint);
+  clip-path: polygon(50% 0, 57% 50%, 43% 50%);
+}
+#compass-needle::after { transform: rotate(180deg); background: var(--border); }
+#compass-reading { font-size: 1.8rem; font-variant-numeric: tabular-nums; }
+#compass-source { color: var(--muted); }
+.compass-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#compass-delta:not(:empty) { color: var(--mint); font-weight: 700; }
 @media (max-width: 540px) {
+  nav { display: grid; grid-template-columns: 1fr 1fr; }
+  .compass-layout { grid-template-columns: 1fr; gap: 18px; }
   .bar { padding-block: 12px; }
   #install-button { width: 100%; }
 }

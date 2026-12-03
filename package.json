@@ -1,9 +1,10 @@
 {
   "name": "radio-terrain",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "scripts": {
-    "test": "node --test radio.test.cjs tests/mobile.browser.cjs"
+    "release:assets": "node scripts/release.cjs",
+    "test": "node --test radio.test.cjs tests/mobile.browser.cjs tests/updates.browser.cjs tests/compass.browser.cjs"
   },
   "devDependencies": {
     "playwright-core": "1.63.0"

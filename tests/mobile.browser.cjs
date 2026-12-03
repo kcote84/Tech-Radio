@@ -1,25 +1,8 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const { createServer } = require('node:http');
-const { readFileSync } = require('node:fs');
 const path = require('node:path');
-const { chromium, webkit, devices } = require('playwright-core');
-
-const root = path.resolve(__dirname, '..');
-const scope = '/radio-terrain/';
-const mime = {
-  'index.html': 'text/html; charset=utf-8',
-  'styles.css': 'text/css',
-  'install.js': 'text/javascript',
-  'app.js': 'text/javascript',
-  'data.js': 'text/javascript',
-  'sw.js': 'text/javascript',
-  'manifest.webmanifest': 'application/manifest+json',
-  'icon-192.png': 'image/png',
-  'icon-512.png': 'image/png'
-};
-const android = { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } };
-const iphone = devices['iPhone 13'];
+const { chromium, webkit } = require('playwright-core');
+const { openApp, android, iphone } = require('./site.cjs');
 let chrome, safariEngine;
 
 before(async () => {
@@ -30,38 +13,6 @@ after(async () => {
   await Promise.all([chrome?.close(), safariEngine?.close()]);
 });
 
-// Une origine par essai évite de partager des caches ou une installation précédente.
-async function openApp(t, browser, options, initScript) {
-  const server = createServer((req, res) => {
-    const pathname = new URL(req.url, 'http://localhost').pathname;
-    const asset = pathname.slice(scope.length) || 'index.html';
-    if (!pathname.startsWith(scope) || !Object.hasOwn(mime, asset)) {
-      res.writeHead(404).end();
-      return;
-    }
-    res.writeHead(200, { 'Content-Type': mime[asset], 'Cache-Control': 'no-store' });
-    res.end(readFileSync(path.join(root, asset)));
-  });
-  await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
-  const stopServer = async () => {
-    if (!server.listening) return;
-    await new Promise(resolve => {
-      server.close(resolve);
-      server.closeAllConnections();
-    });
-  };
-  t.after(stopServer);
-  const context = await browser.newContext(options);
-  t.after(() => context.close());
-  if (initScript) await context.addInitScript(initScript);
-  const page = await context.newPage();
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-  t.after(() => assert.deepEqual(errors, []));
-  await page.goto('http://127.0.0.1:' + server.address().port + scope);
-  await page.getByText('30 bandes', { exact: true }).waitFor();
-  return { page, context, stopServer };
-}
 
 const installButton = page => page.getByRole('button', { name: 'Installer l’app' });
 const resultIds = page => page.locator('#results .band').allTextContents();
@@ -177,7 +128,7 @@ test('une invitation arrivée pendant la lecture de l’aide attend le prochain 
   await page.getByText('Installation annulée.', { exact: true }).waitFor();
 });
 
-test('le moteur Chromium valide l’installabilité du manifeste sous /radio-terrain/', async t => {
+test('le moteur Chromium valide l’installabilité du manifeste sous /Tech-Radio/', async t => {
   const { page, context } = await openApp(t, chrome, android);
   await page.getByText('Prêt hors ligne', { exact: true }).waitFor();
   const session = await context.newCDPSession(page);
@@ -185,7 +136,7 @@ test('le moteur Chromium valide l’installabilité du manifeste sous /radio-ter
   assert.deepEqual(installabilityErrors, []);
   const manifest = await session.send('Page.getAppManifest');
   assert.deepEqual(manifest.errors, []);
-  assert.equal(manifest.url, new URL('manifest.webmanifest', page.url()).href);
+  assert.equal(manifest.url, await page.locator('link[rel=manifest]').evaluate(link => link.href));
   assert.equal(JSON.parse(manifest.data).name, 'Radio Terrain');
 });
 
