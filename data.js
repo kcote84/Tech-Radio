@@ -1,0 +1,43 @@
+const bandRows=[
+['B2','PCS · 1900','FDD',[1850,1910],[1930,1990]],
+['B4','AWS-1 · 1700/2100','FDD',[1710,1755],[2110,2155]],
+['B5','Cellulaire · 850','FDD',[824,849],[869,894]],
+['B7','IMT · 2600','FDD',[2500,2570],[2620,2690]],
+['B12','700 inférieur','FDD',[699,716],[729,746]],
+['B13','700 supérieur','FDD',[777,787],[746,756]],
+['B17','700 inférieur','FDD',[704,716],[734,746]],
+['B25','PCS étendu · 1900','FDD',[1850,1915],[1930,1995]],
+['B26','850 étendu','FDD',[814,849],[859,894]],
+['B29','700 · descendant seul (SDL)','FDD',null,[717,728],'La norme LTE classe B29 en FDD. En agrégation de porteuses, la liaison montante utilise une autre bande (tableau 5.5-1, note 2).'],
+['B30','WCS · 2300','FDD',[2305,2315],[2350,2360]],
+['B38','2600 TDD','TDD',[2570,2620],[2570,2620]],
+['B41','2500 TDD','TDD',[2496,2690],[2496,2690]],
+['B48','CBRS · 3500','TDD',[3550,3700],[3550,3700]],
+['B66','AWS étendu · 1700/2100','FDD',[1710,1780],[2110,2200],'En LTE, la portion descendante de 2180 à 2200 MHz s’utilise en agrégation de porteuses (tableau 5.5-1, note 4).'],
+['B71','600','FDD',[663,698],[617,652]],
+['n2','PCS · 1900','FDD',[1850,1910],[1930,1990]],
+['n5','Cellulaire · 850','FDD',[824,849],[869,894]],
+['n7','IMT · 2600','FDD',[2500,2570],[2620,2690]],
+['n12','700 inférieur','FDD',[699,716],[729,746]],
+['n25','PCS étendu · 1900','FDD',[1850,1915],[1930,1995]],
+['n29','700 · descendant seul','SDL',null,[717,728]],
+['n30','WCS · 2300','FDD',[2305,2315],[2350,2360]],
+['n41','2500 TDD','TDD',[2496,2690],[2496,2690]],
+['n48','CBRS · 3500','TDD',[3550,3700],[3550,3700]],
+['n66','AWS étendu · 1700/2100','FDD',[1710,1780],[2110,2200]],
+['n70','AWS · 1700/2000','FDD',[1695,1710],[1995,2020]],
+['n71','600','FDD',[663,698],[617,652]],
+['n77','Bande C · 3700','TDD',[3300,4200],[3300,4200],'Au Canada, la note 12 du tableau 5.2-1 précise deux plages pour n77, de 3450 à 3650 MHz et de 3650 à 3980 MHz.'],
+['n78','Bande C · 3500','TDD',[3300,3800],[3300,3800]]
+];
+const fieldRows=[
+['Secteur, bande, branche ou cellule ?','Le secteur désigne une direction de couverture; la bande, une plage de fréquences; la branche, un chemin RF distinct. La cellule est une entité logique qui offre le service. Exemple : secteur nord sur 700 MHz, quatre branches RF. Une branche dégradée ne veut pas dire que tout le secteur est hors service.'],
+['Suivre la chaîne du signal','En général : bande de base → liaison optique → radio → antenne. Selon l’équipement, radio et antenne peuvent être intégrées. Sépare toujours trois familles d’indices : alimentation, transport et radio.'],
+['RSRP, RSRQ, SINR','RSRP : puissance du signal de référence en dBm. RSRQ : qualité relative du signal de référence en dB. SINR : signal utile par rapport aux interférences et au bruit, en dB. Un RSRP de −85 dBm est plus fort que −110 dBm, mais un signal fort n’est pas nécessairement propre. Compare la même technologie et la même mesure; en NR, note SS ou CSI si indiqué.'],
+['MIMO : branches ≠ flux','Plusieurs branches peuvent servir à la diversité, à la formation de faisceaux ou à plusieurs flux de données. Quatre branches ne garantissent pas quatre flux en tout temps.'],
+['Fibre : Rx, Tx et perte','Rx et Tx en dBm sont des puissances. Une perte en dB se compare sur un chemin et des points de référence connus. Compare Rx au budget applicable au module, pas à un chiffre universel. Ne regarde jamais dans une fibre ou un connecteur optique.'],
+['RF : réflexion et distance','Un VSWR qui monte ou une perte de retour qui diminue peut indiquer plus de réflexion. Le DTF estime la distance jusqu’à une réflexion sur un chemin RF; l’OTDR sert sur la fibre. La distance n’identifie pas la pièce à elle seule.'],
+['Premier tri d’alarme : lecture seule','Note le service touché, l’heure et le libellé exact. Compare secteur/cellule et portée du problème; vérifie si un événement d’alimentation ou de transport explique plusieurs alarmes. Ne réinitialise ni ne modifie rien sur la foi de cette fiche. Pour les risques RF, optiques ou électriques, arrête et applique la procédure approuvée avant toute intervention.'],
+['Voir le signal sur un Pixel','Dans Paramètres, ouvre À propos du téléphone, puis État de la SIM pour la ligne utilisée. Si la puissance du signal est affichée, relève la valeur en dBm et le type de réseau indiqué. En 5G non autonome, la mesure affichée peut provenir de la cellule d’ancrage LTE.']
+];
+if(typeof module!=='undefined')module.exports={bandRows,fieldRows};

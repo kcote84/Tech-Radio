@@ -1,0 +1,49 @@
+:root{color-scheme:dark;--bg:#0a1520;--card:#112330;--border:#2a4352;--txt:#eef9ff;--muted:#a8bdcb;--mint:#72efd2;font-family:system-ui,-apple-system,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt)}[hidden]{display:none!important}header{border-bottom:1px solid var(--border);background:#0b1924}.bar,main{max-width:900px;margin:auto;padding-inline:clamp(16px,4vw,34px)}.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:66px}.brand{font-weight:800;font-size:1.13rem}.brand span,.eyebrow,em,a{color:var(--mint)}.status{font-size:.72rem;color:var(--muted);text-align:right}.hero{position:relative;overflow:hidden;margin:22px 0 18px;padding:clamp(22px,5vw,44px);background:linear-gradient(125deg,#112330 22%,#123c40);border:1px solid var(--border);border-radius:24px}.hero>*:not(svg){position:relative;z-index:1}.hero svg{width:clamp(110px,34%,270px);position:absolute;inset:auto -12px 8px auto;color:#43bbaa;opacity:.27}.eyebrow{font-size:.76rem;font-weight:800;letter-spacing:.09em}h1{margin:.25em 0;font-size:clamp(2.15rem,7vw,4.2rem);line-height:.99;letter-spacing:-.055em}em{font-style:normal}p{color:var(--muted);line-height:1.55}.hero p{margin-bottom:0;max-width:31rem}nav,.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}button,input{font:inherit}button{cursor:pointer;background:var(--card);color:var(--txt);border:1px solid var(--border);border-radius:10px;padding:9px 14px;min-height:44px;font-weight:700}button[aria-pressed=true]{background:var(--mint);color:#061b19;border-color:var(--mint)}label{display:block;font-weight:700;margin:12px 0 7px}input{display:block;color:var(--txt);background:#0e1e2a;border:1px solid var(--border);width:100%;min-height:48px;border-radius:12px;padding:10px 12px;font-size:1rem;margin:0 0 12px}.hint{font-size:.86rem}details{background:var(--card);border:1px solid var(--border);border-radius:13px;margin:9px 0}summary{cursor:pointer;padding:13px;line-height:1.4;min-height:48px;overflow-wrap:anywhere;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap}summary::-webkit-details-marker{display:none}summary::before{content:'+';color:var(--mint);font-weight:800}details[open]>summary::before{content:'−'}summary small{color:var(--muted);font-size:.83rem}.badge{padding:3px 7px;background:#17423d;color:#b5ffed;border-radius:6px;font-size:.73rem}.body{padding:0 14px 14px}.body p{margin:8px 0 0}.band{font:700 1rem ui-monospace,monospace}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,142px),1fr));gap:8px}.grid div{background:#0a1924;border:1px solid var(--border);border-radius:9px;padding:10px}.grid span{display:block;color:var(--muted);font-size:.78rem}.grid b{display:block;margin-top:4px}output{display:block;background:var(--card);border-radius:12px;padding:16px;margin-top:18px}footer{margin-top:26px;border-top:1px solid var(--border);padding:18px 0 32px;font-size:.85rem}footer details p{padding:0 13px}footer small{letter-spacing:.09em;color:var(--muted)}:focus-visible{outline:3px solid var(--mint);outline-offset:3px}.skip{position:absolute;left:-500px}.skip:focus{left:16px;top:12px;z-index:4;background:var(--bg);padding:8px}
+
+.bar {
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding-block: 10px;
+}
+.bar .status { margin-inline-start: auto; }
+#install-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 18px;
+  border-color: var(--mint);
+  background: var(--mint);
+  color: #082621;
+}
+#install-button:hover { background: #9af7e0; }
+#install-button:disabled { cursor: wait; opacity: .75; }
+.download-icon {
+  border-bottom: 2px solid currentColor;
+  font-size: 1.2em;
+  line-height: .85;
+  padding: 0 2px 3px;
+}
+.install-info {
+  max-width: 900px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 34px);
+}
+#install-status { margin: 0; color: var(--mint); font-size: .9rem; }
+#install-status:not(:empty) { padding-bottom: 12px; }
+#install-help {
+  margin: 0 0 16px;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+#install-title { margin: 0; font-size: 1.2rem; }
+#install-help ol { padding-inline-start: 1.5em; line-height: 1.5; }
+#install-help li + li { margin-top: .5em; }
+#install-help li::marker { color: var(--mint); font-weight: 700; }
+@media (max-width: 540px) {
+  .bar { padding-block: 12px; }
+  #install-button { width: 100%; }
+}

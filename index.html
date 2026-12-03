@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a1520">
+  <meta name="description" content="Référence terrain indépendante sur les bandes LTE et 5G NR, les fréquences et les mesures RF.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./install.js" defer></script>
+  <script src="./data.js" defer></script>
+  <script src="./app.js" defer></script>
+  <title>Radio Terrain · LTE et 5G</title>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header>
+    <div class="bar">
+      <div class="brand"><span aria-hidden="true">◉</span> Radio Terrain</div>
+      <span id="offline" class="status">Référence indépendante</span>
+      <button type="button" id="install-button" aria-controls="install-help" aria-expanded="false" hidden>
+        <span class="download-icon" aria-hidden="true">↓</span> Installer l’app
+      </button>
+    </div>
+    <div class="install-info">
+      <p id="install-status" role="status" tabindex="-1"></p>
+      <section id="install-help" aria-labelledby="install-title" hidden>
+        <h2 id="install-title" tabindex="-1">Installer Radio Terrain</h2>
+        <ol data-platform="ios" hidden>
+          <li>Dans Safari, ouvre cette page et touche <strong>Partager</strong>. Selon la disposition, cette commande se trouve dans le menu de la page.</li>
+          <li>Choisis <strong>Sur l’écran d’accueil</strong>. Si l’option est masquée, fais défiler la liste jusqu’à <strong>Modifier les actions</strong>.</li>
+          <li>Active <strong>Ouvrir comme app web</strong> si l’option apparaît, puis touche <strong>Ajouter</strong>.</li>
+        </ol>
+        <ol data-platform="android" hidden>
+          <li>Ouvre le menu de ton navigateur Android, généralement marqué <strong>⋮</strong>.</li>
+          <li>Choisis <strong>Installer l’application</strong> ou <strong>Ajouter à l’écran d’accueil</strong>, puis confirme le choix proposé.</li>
+          <li>Si ton navigateur ne propose aucune de ces options, ouvre cette page dans Chrome ou garde-la dans tes favoris.</li>
+        </ol>
+        <ol data-platform="other" hidden>
+          <li>Dans la barre d’adresse ou le menu du navigateur, cherche <strong>Installer</strong>. Dans Safari sur Mac, cherche <strong>Ajouter au Dock</strong> dans le menu Fichier.</li>
+          <li>Confirme si l’option est offerte. Tu peux aussi conserver la page dans tes favoris.</li>
+        </ol>
+        <button type="button" id="install-close">Fermer l’aide</button>
+      </section>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <span class="eyebrow">MOBILITÉ / AIDE-MÉMOIRE</span>
+      <h1>La radio,<br><em>à portée de main.</em></h1>
+      <p>Bandes LTE et 5G NR, fréquences montantes et descendantes, et repères pour le terrain.</p>
+      <svg aria-hidden="true" viewBox="0 0 230 155"><path d="M41 114Q115 24 189 114M20 87Q115 -24 210 87M66 138Q115 78 164 138" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="115" cy="146" r="6" fill="currentColor"/></svg>
+    </section>
+    <nav aria-label="Sections">
+      <button data-tab="bands" aria-pressed="true">Bandes</button>
+      <button data-tab="field" aria-pressed="false">Fiches terrain</button>
+      <button data-tab="tools" aria-pressed="false">Calculs</button>
+    </nav>
+    <section id="bands">
+      <label for="search">Trouver une bande ou une fréquence</label>
+      <input id="search" type="search" placeholder="Ex. B66, n78, AWS ou 3550 MHz" autocomplete="off">
+      <div class="filters" aria-label="Filtres">
+        <button data-filter="all" aria-pressed="true">Toutes</button>
+        <button data-filter="LTE" aria-pressed="false">LTE</button>
+        <button data-filter="NR" aria-pressed="false">5G NR</button>
+      </div>
+      <p class="hint">La recherche en MHz inclut les bornes des 30 bandes sélectionnées. Une fréquence peut appartenir à plusieurs bandes. Le déploiement local dépend de l’opérateur.</p>
+      <p id="count" class="eyebrow" aria-live="polite"></p>
+      <div id="results"></div>
+    </section>
+    <section id="field" hidden>
+      <h2>Fiches terrain</h2>
+      <p>Des repères pour interpréter une lecture. Toute intervention relève des procédures autorisées.</p>
+      <div id="notes"></div>
+    </section>
+    <section id="tools" hidden>
+      <h2>Écart entre deux lectures</h2>
+      <p>Compare deux valeurs mesurées de la même façon. Leur écart en dB exprime un rapport de puissance.</p>
+      <label for="first">Lecture de référence (dBm)</label><input id="first" inputmode="decimal" placeholder="−85">
+      <label for="second">Nouvelle lecture (dBm)</label><input id="second" inputmode="decimal" placeholder="−90">
+      <output id="delta" aria-live="polite">Entre deux lectures.</output>
+    </section>
+    <noscript>Active JavaScript pour utiliser les filtres et les fiches.</noscript>
+    <footer>
+      <strong>Sources et limites</strong>
+      <p>
+        <a href="https://etsi.org/deliver/etsi_ts/136100_136199/136101/18.07.00_60/ts_136101v180700p.pdf#page=45">3GPP TS 36.101, tableau 5.5-1 (LTE)</a> ·
+        <a href="https://www.etsi.org/deliver/etsi_ts/138100_138199/13810101/18.15.00_60/ts_13810101v181500p.pdf#page=36">3GPP TS 38.101-1, tableau 5.2-1 (5G NR)</a> ·
+        <a href="https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/spectrum-allocation/spectrum-auctions">Enchères du spectre, ISDE</a>
+      </p>
+      <p>Outil indépendant, non affilié à Bell. Vérifie les documents autorisés et les procédures en vigueur avant une intervention. Aucune donnée de site ni collecte de données personnelles.</p>
+      <small>VERSION 1.1 · RÉFÉRENCE PUBLIQUE</small>
+    </footer>
+  </main>
+</body>
+</html>
