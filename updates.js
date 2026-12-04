@@ -31,7 +31,7 @@
         manual: by('signal-family').dataset.manual, sources: by('signal-sources').open, reading: by('signal-reading').open, scroll: by('signal-guide').scrollTop
       } : null,
       glossary: by('glossary').open ? {
-        benchmarks: by('glossary-benchmarks').getAttribute('aria-pressed') === 'true',
+        benchmarks: by('glossary-benchmarks').checked,
         sources: Array.from(by('glossary-results').querySelectorAll('details[open]'), item => item.id),
         query: by('glossary-search').value, category: by('glossary-category').value, scroll: by('glossary-results').scrollTop
       } : null,
@@ -56,11 +56,13 @@
     for (const row of rows) row.open = view.openBands.includes(bandId(row));
     if (view.manual) by('compass-manual').click();
     if (view.info && !by('bands').hidden) by('band-info').showModal();
-    if (view.signal && !by('bands').hidden) {
+    if (view.signal) {
       by('signal-guide').dispatchEvent(new CustomEvent('radio-terrain:restore-guide', {detail: view.signal}));
     }
-    if (view.glossary && !by('bands').hidden) {
-      if (view.glossary.benchmarks) by('glossary-benchmarks').click();
+    if (view.glossary) {
+      const mode = by('glossary-benchmarks');
+      mode.checked = view.glossary.benchmarks === true;
+      mode.dispatchEvent(new Event('change'));
       by('glossary-search').value = view.glossary.query;
       by('glossary-category').value = view.glossary.category;
       by('glossary-open').click();
@@ -69,7 +71,8 @@
       }
       by('glossary-results').scrollTop = view.glossary.scroll;
     }
-    const focused = by(view.focus) || rows.find(row => bandId(row) === view.focusedBand)?.querySelector('summary');
+    const focused = view.glossary && view.focus === 'glossary-search' ? by('glossary-title') :
+      by(view.focus) || rows.find(row => bandId(row) === view.focusedBand)?.querySelector('summary');
     if (focused) {
       focused.focus({preventScroll: true});
       if (view.selection && typeof focused.selectionStart === 'number') focused.setSelectionRange(...view.selection);

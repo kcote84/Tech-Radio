@@ -59,7 +59,7 @@ async function openApp(t, browser, options, initScript, site) {
   page.on('pageerror', error => errors.push(error.message));
   t.after(() => assert.deepEqual(errors, []));
   await page.goto(site.url);
-  await page.getByText('30 bandes', { exact: true }).waitFor();
+  await page.locator('#results .band').first().waitFor();
   return { page, context, ...site };
 }
 module.exports = { startSite, openApp, android, iphone };

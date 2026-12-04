@@ -18,7 +18,9 @@ Ouvre l’app une première fois en ligne et attends **Prêt hors ligne** dans l
 
 ## Lexique et normes
 
-Dans **Bandes**, ouvre **Lexique et normes** à côté de **Voir mon signal**. Les 27 entrées donnent le terme français, son nom anglais et un repère terrain. La recherche accepte les sigles, les mots avec ou sans accents et les numéros de norme. Choisis une catégorie pour restreindre les résultats. **Fermer** ou **Échap** ramène au bouton et à la recherche de bande en cours.
+Le menu du haut donne accès à **Voir mon signal** et à **Lexique et normes** depuis chacun des trois onglets. Sur un petit écran, fais glisser le menu ou touche un chevron, puis touche la destination. Au clavier, Tab parcourt les cinq entrées. Fermer un panneau ramène à son raccourci dans l’onglet en cours.
+
+À l’ouverture du lexique, le titre reçoit le focus. Touche le champ pour saisir un sigle, un terme avec ou sans accents ou un numéro de norme. Choisis une catégorie pour restreindre les résultats. Les 27 définitions donnent le terme français, son nom anglais et un repère terrain. Dans les listes de bandes et du lexique, les lecteurs d’écran peuvent annoncer le nombre de résultats. Un message visible indique quand la recherche est vide de résultats.
 
 La catégorie **Normes et sources** donne la portée de 13 références publiques. Les spécifications 3GPP publiées par l’ETSI couvrent les bandes des terminaux, les mesures et les exigences RF des stations. Les documents d’ISDE couvrent l’attribution du spectre canadien, un plan technique et l’homologation. Les guides de Rohde & Schwarz et d’Anritsu expliquent les mesures d’antenne et de câble. Un ROS de 2:1 correspond à environ 11 % de puissance réfléchie. Le critère d’acceptation dépend de l’équipement ou de l’opérateur. Les définitions, les repères et les résumés des sources sont inclus dans le cache de la PWA. [Rohde & Schwarz, figure 10](https://cdn.rohde-schwarz.com/pws/campaigns/rsa/WhitePaper-Intro-to-EMC-Amplifiers.pdf#page=12)
 
@@ -26,7 +28,7 @@ Cherche **RTWP** pour la puissance totale reçue en large bande côté station U
 
 ### Repères chiffrés
 
-Le bouton **Repères chiffrés** conserve le texte recherché et affiche dix repères hors ligne. Le filtre distingue **Idéal physique**, **Repère fabricant**, **Limite réglementaire / spécification** et **Pas de seuil universel**. Touche le bouton de nouveau pour revenir aux définitions.
+Coche **Repères chiffrés** pour consulter les dix repères hors ligne. Touche la case ou son libellé, ou appuie sur Espace lorsque la case a le focus. Décoche-la pour revenir aux définitions. La recherche est conservée et chaque vue retrouve sa catégorie. Le filtre des repères distingue **Idéal physique**, **Repère fabricant**, **Limite réglementaire / spécification** et **Pas de seuil universel**.
 
 - **ROS et RL.** Le tableau relie le ROS, la fraction de puissance réfléchie et le RL exprimé en dB positifs. À 1,5:1, on obtient environ 4 % et 14,0 dB. À 2:1, on obtient environ 11,1 % et 9,5 dB. Un ROS de 1:1 décrit l’adaptation idéale. [Rohde & Schwarz · ROS et RL](https://www.rohde-schwarz.com/us/products/test-and-measurement/essentials-test-equipment/spectrum-analyzers/voltage-standing-wave-ratio-vswr-and-return-loss_258140.html) · [Adaptation des ports RF](https://www.rohde-schwarz.com/uk/applications/rf-port-impedance-verification_56279-789696.html)
 - **Réception au terminal.** Les tableaux Teltonika concernent les modules Quectel et MeiG de ses appareils en 4G/5G. Les bornes explicites du guide sont conservées. Quand deux classes partagent une borne intermédiaire sans préciser l’égalité, l’app la range dans la classe la plus favorable. Le RSSI agrège les signaux, le bruit et les interférences. Les performances réelles dépendent aussi des conditions du réseau. [Guide Teltonika, section 4G/5G](https://wiki.teltonika-networks.com/view/Mobile_Signal_Strength_Recommendations#4G_and_5G)
@@ -35,7 +37,7 @@ Le bouton **Repères chiffrés** conserve le texte recherché et affiche dix rep
 
 ## Voir mon signal
 
-Dans **Bandes**, touche **Voir mon signal** près du nombre de résultats. Sur ordinateur, choisis le téléphone dont tu veux consulter la procédure. Sur mobile, tu peux corriger la famille proposée ou sélectionner **Modèle inconnu**. Une référence telle que `SM-S921W` est affichée telle que le navigateur la fournit. Sur un iPhone dont le navigateur indique uniquement la famille, le guide affiche « Apple iPhone ».
+Dans le menu du haut, touche **Voir mon signal**. Sur ordinateur, choisis le téléphone dont tu veux consulter la procédure. Sur mobile, tu peux corriger la famille proposée ou sélectionner **Modèle inconnu**. Une référence telle que `SM-S921W` est affichée telle que le navigateur la fournit. Sur un iPhone dont le navigateur indique uniquement la famille, le guide affiche « Apple iPhone ».
 
 Le guide réunit 24 familles et deux choix de repli. Chaque fiche précise les modèles ou la version documentés. Les sources comprennent notamment des guides canadiens pour TELUS et Rogers ainsi que ceux de TCL et de ZTE. Les barres donnent une indication approximative. Pour comparer deux lectures en dBm, vérifie qu’elles concernent la même ligne, la même technologie et la même mesure (par exemple le RSRP). [Catalogue des procédures et de leurs sources](signal-data.js)
 
@@ -103,10 +105,10 @@ Les tests du lexique vérifient les recherches **VSWR**, **ROS**, **SINR** et **
 
 Les essais 1.2.6 vérifient les valeurs et les unités, l’égalité aux bornes Teltonika, la lecture simultanée des classes à 320 et 390 px, les notes B12/B17 et les deux boutons de copie Galaxy sur mobile et ordinateur. Chromium utilise son presse-papier natif. WebKit utilise un presse-papier de test qui contrôle le geste et simule le refus.
 
-Pour inclure la migration réelle, définis `RADIO_TERRAIN_PREVIOUS` sur le commit public 1.2.5 ci-dessous, ou sur `148222d` (même arbre local). Le serveur sert ces octets, puis la 1.2.6 et une version d’essai sur la même origine. Les tests comptent les rechargements, vérifient les empreintes du cache et contrôlent la recherche de bande, le lexique déjà ouvert, le mode chiffré et ses sources. Les scénarios antérieurs restent disponibles avec `0e04f09` pour la 1.2.4, `194317b` pour la 1.2.3 et `9fbc729` pour la 1.2.2.
+Pour inclure la migration réelle, définis `RADIO_TERRAIN_PREVIOUS` sur le commit public 1.2.6 ci-dessous ou sur `eb6362d` (même arbre local). Le serveur sert ces octets, puis la 1.2.7 et une version d’essai sur la même origine. Les tests vérifient le cache, le rechargement unique, l’onglet en cours, la recherche, la catégorie et le passage de l’ancien bouton à la nouvelle case. Les bases antérieures restent utilisables avec `a59324b` pour la 1.2.5, `0e04f09` pour la 1.2.4, `194317b` pour la 1.2.3 et `9fbc729` pour la 1.2.2.
 
 ```powershell
-$env:RADIO_TERRAIN_PREVIOUS = 'a59324b8f3e098a6bc8a5c73215c0b257aeb2b56'
+$env:RADIO_TERRAIN_PREVIOUS = '2982f06f38447c12188707521e28abb2453d5b84'
 npm test
 ```
 

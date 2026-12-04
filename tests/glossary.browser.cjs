@@ -15,7 +15,7 @@ const trigger = page => page.getByRole('button', {name: 'Lexique et normes', exa
 const search = page => page.getByRole('searchbox', {name: 'Rechercher dans le lexique'});
 const category = page => page.getByLabel('Catégorie', {exact: true});
 const titles = page => page.locator('#glossary-results h4');
-const numericMode = page => page.getByRole('button', {name: 'Repères chiffrés', exact: true});
+const numericMode = page => page.getByRole('checkbox', {name: 'Repères chiffrés', exact: true});
 const card = (page, title) => page.locator('#glossary-results article').filter({has: page.getByRole('heading', {name: title, exact: true})});
 const tableRows = table => table.locator('tbody tr').evaluateAll(rows => rows.map(row => Array.from(row.cells, cell => cell.textContent)));
 const teltonika = {
@@ -74,8 +74,8 @@ for (const [engine, phone] of [['Chromium', android], ['WebKit', iphone]]) {
       await trigger(page).click();
       await search(page).fill('VSWR');
       await numericMode(page).focus();
-      await page.keyboard.press('Enter');
-      assert.equal(await numericMode(page).getAttribute('aria-pressed'), 'true');
+      await page.keyboard.press('Space');
+      assert.ok(await numericMode(page).isChecked());
       assert.equal(await search(page).inputValue(), 'VSWR');
       assert.deepEqual(await titles(page).allTextContents(), ['VSWR / ROS / RL']);
       const results = page.locator('#glossary-results');
@@ -158,16 +158,16 @@ for (const [engine, phone] of [['Chromium', android], ['WebKit', iphone]]) {
       const {page, context, url} = await openApp(t, browsers[engine], options);
       const external = watchExternal(context, url);
       await page.locator('#search').fill('3550');
-      assert.deepEqual(await page.locator('nav button').allTextContents(), ['Bandes', 'Calculs', 'Boussole']);
+      assert.deepEqual(await page.locator('nav [data-tab]').allTextContents(), ['Bandes', 'Calculs', 'Boussole']);
       for (const button of [trigger(page), page.getByRole('button', {name: 'Voir mon signal'})]) {
         const box = await button.boundingBox();
-        assert.ok(box && box.x >= 0 && box.x + box.width <= width && box.height >= 44);
+        assert.ok(box && box.height >= 44);
       }
       await trigger(page).focus();
       await page.keyboard.press('Enter');
       const dialog = page.getByRole('dialog', {name: 'Lexique et normes'});
       assert.ok(await dialog.evaluate(el => el.matches(':modal')));
-      assert.ok(await search(page).evaluate(el => el === document.activeElement));
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'glossary-title');
       assert.deepEqual(await titles(page).allTextContents(), [...expectedTerms, ...expectedSources]);
       assert.equal(await dialog.locator('article [lang=en]').count(), expectedTerms.length);
       assert.equal(await dialog.getByRole('status').innerText(), '40 entrées');

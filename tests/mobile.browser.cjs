@@ -111,7 +111,7 @@ async function checkBandInfo(page) {
   assert.ok(await dialog.evaluate(el => el.matches(':modal')));
   assert.deepEqual(await dialog.locator('p').allInnerTexts(), [
     'La radio de la tour émet vers le mobile en TX (DL) et reçoit le signal du mobile en RX (UL).',
-    'La recherche en MHz inclut les bornes des 30 bandes sélectionnées. Une fréquence peut appartenir à plusieurs bandes. Le déploiement local dépend de l’opérateur.'
+    'La recherche en MHz inclut les bornes des bandes sélectionnées. Une fréquence peut appartenir à plusieurs bandes. Le déploiement local dépend de l’opérateur.'
   ]);
   const bounds = await dialog.boundingBox();
   assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= page.viewportSize().width);
@@ -130,7 +130,7 @@ async function checkBandInfo(page) {
 
 async function checkThreeTabs(page) {
   const nav = page.locator('header + main > nav:first-child');
-  const buttons = nav.getByRole('button');
+  const buttons = nav.getByRole('group', {name:'Onglets'}).getByRole('button');
   assert.deepEqual(await buttons.allTextContents(), ['Bandes', 'Calculs', 'Boussole']);
   assert.equal(await page.locator('.hero, #field, #notes').count(), 0);
   assert.equal(new Set(await buttons.evaluateAll(items => items.map(item => item.offsetTop))).size, 1);

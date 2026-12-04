@@ -18,7 +18,10 @@ const duplex={
 };
 function render(){
  const q=search.value,f=frequency(q),arr=lookup(q,filter,bandRows);
- by('count').textContent=arr.length+' '+(arr.length===1?'bande':'bandes');
+ const status=by('count');
+ status.classList.toggle('visually-hidden', arr.length > 0);
+ status.textContent=arr.length ? arr.length+' '+(arr.length===1?'bande':'bandes') :
+   'Aucune bande de cette sélection ne correspond. Essaie n78, B66 ou 3550 MHz.';
  const frag=document.createDocumentFragment();
  for(const [id,name,mode,ul,dl,note] of arr){
    const row=el('details'),sum=el('summary'),body=el('div',undefined,'body'),grid=el('div',undefined,'grid');
@@ -46,11 +49,41 @@ function render(){
    }
    row.append(sum,body);frag.append(row);
  }
- if(!arr.length)frag.append(el('p','Aucune bande de cette sélection ne correspond. Essaie n78, B66 ou 3550 MHz.'));
  by('results').replaceChildren(frag);
 }
 for(const btn of document.querySelectorAll('[data-filter]'))btn.addEventListener('click',()=>{filter=btn.dataset.filter;document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(btn===b)));render()});
-for(const btn of document.querySelectorAll('[data-tab]'))btn.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(b=>{b.setAttribute('aria-pressed',String(btn===b));by(b.dataset.tab).hidden=b!==btn})});
+const menu = by('nav-items'), back = by('nav-back'), forward = by('nav-forward');
+for (const tab of menu.querySelectorAll('[data-tab]')) {
+  tab.addEventListener('click', () => {
+    for (const item of menu.querySelectorAll('[data-tab]')) {
+      item.setAttribute('aria-pressed', String(item === tab));
+      by(item.dataset.tab).hidden = item !== tab;
+    }
+    revealMenuItem(tab);
+  });
+}
+function showMenuEdges() {
+  const focused = document.activeElement;
+  back.hidden = menu.scrollLeft <= 1;
+  forward.hidden = menu.scrollWidth - menu.clientWidth - menu.scrollLeft <= 1;
+  if (focused === back && back.hidden) menu.querySelector('button').focus({preventScroll: true});
+  if (focused === forward && forward.hidden) by('glossary-open').focus({preventScroll: true});
+}
+function scrollMenu(direction) {
+  const distance = menu.clientWidth - back.offsetWidth - forward.offsetWidth;
+  menu.scrollBy({left: direction * distance, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  showMenuEdges();
+}
+function revealMenuItem(item) {
+  item.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  showMenuEdges();
+}
+back.addEventListener('click', () => scrollMenu(-1));
+forward.addEventListener('click', () => scrollMenu(1));
+menu.addEventListener('scroll', showMenuEdges, {passive: true});
+menu.addEventListener('focusin', event => revealMenuItem(event.target));
+window.addEventListener('resize', showMenuEdges);
+showMenuEdges();
 const bandInfo = by('band-info');
 const bandInfoButton = by('band-info-open');
 bandInfoButton.addEventListener('click', () => bandInfo.showModal());

@@ -362,7 +362,7 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
     const ref = process.env.RADIO_TERRAIN_PREVIOUS;
     const previousVersion = JSON.parse(execFileSync('git', ['show', ref + ':package.json'])).version;
     test(name + ' : vraie ' + previousVersion + ' → ' + version + ' puis ' + next + ' sur la même origine', {timeout: 60000}, async t => {
-      assert.ok(['1.2.2', '1.2.3', '1.2.4', '1.2.5'].includes(previousVersion));
+      assert.ok(['1.2.2', '1.2.3', '1.2.4', '1.2.5', '1.2.6'].includes(previousVersion));
       const tracked = new Set(execFileSync('git', ['ls-tree', '--name-only', ref], {encoding:'utf8'}).trimEnd().split(/\r?\n/));
       const old = new Map();
       for (const file of first.keys()) {
@@ -379,13 +379,17 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
       await controlled(page);
       await visibleVersion(page, previousVersion);
       await activated(page, site.url, previousVersion, old);
-      assert.equal(await page.locator('#glossary-benchmarks').count(), 0);
+      const fromButton = previousVersion === '1.2.6';
+      assert.equal(await page.locator('button#glossary-benchmarks').count(), fromButton ? 1 : 0);
       const origin = await startSearch(page);
-      const fromGlossary = previousVersion === '1.2.5';
+      const fromGlossary = fromButton || previousVersion === '1.2.5';
       if (fromGlossary) {
         await page.locator('#glossary-open').click();
-        await page.locator('#glossary-category').selectOption('Mesures du signal');
+        if (fromButton) await page.locator('button#glossary-benchmarks').click();
+        await page.locator('#glossary-category').selectOption(fromButton ? 'Pas de seuil universel' : 'Mesures du signal');
         await page.locator('#glossary-search').fill('RTWP');
+        if (fromButton) await page.locator('.benchmark-sources summary').click();
+        await page.locator('#glossary-search').focus();
       }
       const oldNavigations = watchNavigations(page);
       release = first;
@@ -394,6 +398,11 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
       await arriving.goto(site.url);
       await visibleVersion(arriving, previousVersion);
       const openingOrigin = await startSearch(arriving);
+      if (fromButton) {
+        await arriving.locator('#glossary-open').click();
+        await arriving.locator('#glossary-category').selectOption('Mesures du signal');
+        await arriving.locator('#glossary-search').fill('RSRP');
+      }
       unblock();
       if (previousVersion !== '1.2.2') {
         // Les clients installés depuis la 1.2.3 se rafraîchissent eux-mêmes après l’ouverture.
@@ -410,9 +419,21 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
         await offline(context, arriving);
         if (fromGlossary) {
           assert.ok(await page.locator('#glossary').isVisible());
-          assert.equal(await page.locator('#glossary-benchmarks').getAttribute('aria-pressed'), 'false');
+          const mode = page.getByRole('checkbox', {name:'Repères chiffrés'});
+          assert.equal(await mode.isChecked(), fromButton);
           assert.equal(await page.locator('#glossary-search').inputValue(), 'RTWP');
-          assert.equal(await page.locator('#glossary-category').inputValue(), 'Mesures du signal');
+          assert.equal(await page.locator('#glossary-category').inputValue(), fromButton ? 'Pas de seuil universel' : 'Mesures du signal');
+          assert.equal(await page.evaluate(() => document.activeElement.id), 'glossary-title');
+          if (fromButton) {
+            assert.ok(await page.locator('.benchmark-sources').evaluate(el => el.open));
+            assert.match(await page.locator('#glossary-results table').innerText(), /−105 dBm/);
+            await mode.uncheck();
+            assert.equal(await arriving.getByRole('checkbox', {name:'Repères chiffrés'}).isChecked(), false);
+            assert.equal(await arriving.locator('#glossary-search').inputValue(), 'RSRP');
+            assert.equal(await arriving.locator('#glossary-category').inputValue(), 'Mesures du signal');
+            assert.equal(await arriving.locator('#glossary-results table').count(), 0);
+            await arriving.locator('#glossary-close').click();
+          }
         } else {
           await page.getByRole('button', {name:'Lexique et normes'}).click();
         }
@@ -426,7 +447,12 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
         await page.locator('#glossary-category').selectOption('Pas de seuil universel');
         assert.match(await page.locator('#glossary-results table').innerText(), /−105 dBm.*−95 dBm.*×10/s);
         await page.locator('.benchmark-sources summary').click();
+        await page.locator('#glossary-close').click();
+        await page.getByRole('button', {name:'Calculs', exact:true}).click();
+        await page.locator('#glossary-open').click();
+        await page.locator('.benchmark-sources summary').click();
         await page.locator('#glossary-search').focus();
+        await arriving.getByRole('button', {name:'Boussole', exact:true}).click();
         await arriving.getByRole('button', {name:'Voir mon signal'}).click();
         await arriving.locator('#signal-family').selectOption('iphone');
         assert.equal(await arriving.locator('#signal-code').inputValue(), '*3001#12345#*');
@@ -445,14 +471,20 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
         assert.ok(await page.locator('#glossary').isVisible());
         assert.equal(await page.locator('#glossary-search').inputValue(), 'RTWP');
         assert.equal(await page.locator('#glossary-category').inputValue(), 'Pas de seuil universel');
-        assert.equal(await page.locator('#glossary-benchmarks').getAttribute('aria-pressed'), 'true');
+        assert.ok(await page.getByRole('checkbox', {name:'Repères chiffrés'}).isChecked());
         assert.ok(await page.locator('.benchmark-sources').evaluate(el => el.open));
         assert.equal(await page.locator('#glossary-results h4').innerText(), 'RTWP');
-        assert.equal(await page.evaluate(() => document.activeElement.id), 'glossary-search');
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'glossary-title');
+        await page.locator('#glossary-close').click();
+        assert.ok(await page.locator('#tools').isVisible());
+        await page.waitForFunction(() => document.activeElement.id === 'glossary-open');
         await intact(arriving);
         assert.ok(await arriving.locator('#signal-guide').isVisible());
         assert.equal(await arriving.locator('#signal-family').inputValue(), 'iphone');
         assert.ok(await arriving.locator('#signal-sources').evaluate(el => el.open));
+        await arriving.keyboard.press('Escape');
+        assert.ok(await arriving.locator('#compass').isVisible());
+        await arriving.waitForFunction(() => document.activeElement.id === 'signal-open');
         assert.equal(await arriving.evaluate(() => sessionStorage.length), 0);
         return;
       }

@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0a1520">
   <meta name="description" content="Référence terrain indépendante sur les bandes LTE et 5G NR, les fréquences et les mesures RF.">
-  <link rel="manifest" href="./manifest.webmanifest?v=1.2.6">
-  <link rel="icon" href="./icon-192.png?v=1.2.6">
-  <link rel="apple-touch-icon" href="./icon-192.png?v=1.2.6">
-  <link rel="stylesheet" href="./styles.css?v=1.2.6" integrity="sha256-L+lmA4Dh7KrLhqSEM2tM7lOdTgT3aAJh8Abqg02W2cg=">
-  <script src="./install.js?v=1.2.6" integrity="sha256-+7TDyFVnrCBPq+u77di2jc8LtXq0PcCCN1je/CVS+JQ=" defer></script>
-  <script src="./data.js?v=1.2.6" integrity="sha256-DiNOTDCnVe8FzCm3ZKnuZrzdnlzGNU9msIuwocMmAxY=" defer></script>
-  <script src="./app.js?v=1.2.6" integrity="sha256-9N3X529Xa4hEP5zY2YVDlcthIfR1cVkjUze+pk/OKEI=" defer></script>
-  <script src="./compass.js?v=1.2.6" integrity="sha256-MtGDFql31ErAeX1uc65pLTCELTDBs2gNZ4z+3xFrZw8=" defer></script>
-  <script src="./signal-data.js?v=1.2.6" integrity="sha256-V+AFIrlcBduR8CxF0/5xYYgmUCf6ZLcAOsZHOvjEVho=" defer></script>
-  <script src="./signal.js?v=1.2.6" integrity="sha256-9xIkatQAx8gDfvKN9xgyhd35bRCS0RtQ01gl2nNcHyI=" defer></script>
-  <script src="./glossary-data.js?v=1.2.6" integrity="sha256-GXqTf4qEivgi3xmVcBBIh23ZoOE2Xfw5rqO07kQ0f8g=" defer></script>
-  <script src="./benchmark-data.js?v=1.2.6" integrity="sha256-M+c8BjbuDMytPSMd1A3qU16mjFeI0yjh+BcyH7YYYc8=" defer></script>
-  <script src="./glossary.js?v=1.2.6" integrity="sha256-KDYmUrwwoz/kYGialeUOtCY+gxmI4jG68VyMkUK1jpc=" defer></script>
-  <script src="./updates.js?v=1.2.6" integrity="sha256-EdSSSTe8QMCxLnyzgh+7vUfEmxz2M4hIw5m1LzH6mso=" defer></script>
+  <link rel="manifest" href="./manifest.webmanifest?v=1.2.7">
+  <link rel="icon" href="./icon-192.png?v=1.2.7">
+  <link rel="apple-touch-icon" href="./icon-192.png?v=1.2.7">
+  <link rel="stylesheet" href="./styles.css?v=1.2.7" integrity="sha256-akeKAwwOjNzF6OGaa4HKZj+BEPriiNS35equApZkF/0=">
+  <script src="./install.js?v=1.2.7" integrity="sha256-+7TDyFVnrCBPq+u77di2jc8LtXq0PcCCN1je/CVS+JQ=" defer></script>
+  <script src="./data.js?v=1.2.7" integrity="sha256-DiNOTDCnVe8FzCm3ZKnuZrzdnlzGNU9msIuwocMmAxY=" defer></script>
+  <script src="./app.js?v=1.2.7" integrity="sha256-+I1ZY7CVr0H91wSMsDms/Gf7sTI2hdZ48kEliKiMwjg=" defer></script>
+  <script src="./compass.js?v=1.2.7" integrity="sha256-MtGDFql31ErAeX1uc65pLTCELTDBs2gNZ4z+3xFrZw8=" defer></script>
+  <script src="./signal-data.js?v=1.2.7" integrity="sha256-V+AFIrlcBduR8CxF0/5xYYgmUCf6ZLcAOsZHOvjEVho=" defer></script>
+  <script src="./signal.js?v=1.2.7" integrity="sha256-9xIkatQAx8gDfvKN9xgyhd35bRCS0RtQ01gl2nNcHyI=" defer></script>
+  <script src="./glossary-data.js?v=1.2.7" integrity="sha256-GXqTf4qEivgi3xmVcBBIh23ZoOE2Xfw5rqO07kQ0f8g=" defer></script>
+  <script src="./benchmark-data.js?v=1.2.7" integrity="sha256-M+c8BjbuDMytPSMd1A3qU16mjFeI0yjh+BcyH7YYYc8=" defer></script>
+  <script src="./glossary.js?v=1.2.7" integrity="sha256-jOJRYEx5jVQJxO5QWLNZbzqrq6WK8RxhiVgPeIEXqu8=" defer></script>
+  <script src="./updates.js?v=1.2.7" integrity="sha256-Y5JhjrdXe9RfVIg7NNH0833KHzAHkkAeYBjOjWehop4=" defer></script>
   <title>Radio Terrain · LTE et 5G</title>
 </head>
 <body>
@@ -55,9 +55,19 @@
   </header>
   <main id="main">
     <nav aria-label="Sections">
-      <button data-tab="bands" aria-pressed="true">Bandes</button>
-      <button data-tab="tools" aria-pressed="false">Calculs</button>
-      <button data-tab="compass" aria-pressed="false">Boussole</button>
+      <button type="button" class="nav-arrow" id="nav-back" aria-label="Faire défiler le menu vers la gauche" aria-controls="nav-items" hidden><span aria-hidden="true"></span></button>
+      <div id="nav-items">
+        <div role="group" aria-label="Onglets">
+          <button data-tab="bands" aria-pressed="true">Bandes</button>
+          <button data-tab="tools" aria-pressed="false">Calculs</button>
+          <button data-tab="compass" aria-pressed="false">Boussole</button>
+        </div>
+        <div class="panel-shortcuts" role="group" aria-label="Panneaux">
+          <button type="button" id="signal-open" aria-haspopup="dialog" aria-controls="signal-guide">Voir mon signal</button>
+          <button type="button" id="glossary-open" aria-haspopup="dialog" aria-controls="glossary">Lexique et normes</button>
+        </div>
+      </div>
+      <button type="button" class="nav-arrow" id="nav-forward" aria-label="Faire défiler le menu vers la droite" aria-controls="nav-items" hidden><span aria-hidden="true"></span></button>
     </nav>
     <section id="bands">
       <label for="search">Trouver une bande ou une fréquence</label>
@@ -71,114 +81,111 @@
       <dialog id="band-info" aria-labelledby="band-info-title" aria-describedby="band-directions band-search-hint">
         <h2 id="band-info-title">À propos des bandes et de la recherche</h2>
         <p id="band-directions">La radio de la tour émet vers le mobile en <strong>TX (DL)</strong> et reçoit le signal du mobile en <strong>RX (UL)</strong>.</p>
-        <p id="band-search-hint">La recherche en MHz inclut les bornes des 30 bandes sélectionnées. Une fréquence peut appartenir à plusieurs bandes. Le déploiement local dépend de l’opérateur.</p>
+        <p id="band-search-hint">La recherche en MHz inclut les bornes des bandes sélectionnées. Une fréquence peut appartenir à plusieurs bandes. Le déploiement local dépend de l’opérateur.</p>
         <form method="dialog"><button type="submit" autofocus>Fermer</button></form>
       </dialog>
-      <div class="band-summary">
-        <p id="count" class="eyebrow" aria-live="polite"></p>
-        <div class="band-actions">
-          <button type="button" id="signal-open" aria-haspopup="dialog" aria-controls="signal-guide">Voir mon signal</button>
-          <button type="button" id="glossary-open" aria-haspopup="dialog" aria-controls="glossary">Lexique et normes</button>
-        </div>
-      </div>
-      <dialog id="glossary" aria-labelledby="glossary-title">
-        <div class="signal-heading">
-          <h2 id="glossary-title">Lexique et normes</h2>
-          <form method="dialog"><button type="submit" id="glossary-close">Fermer</button></form>
-        </div>
-        <div class="glossary-controls">
-          <div>
-            <label for="glossary-search">Rechercher dans le lexique</label>
-            <input id="glossary-search" type="search" placeholder="Sigle, terme ou norme" autocomplete="off" autofocus>
-          </div>
-          <div>
-            <label for="glossary-category">Catégorie</label>
-            <select id="glossary-category"><option value="">Toutes les catégories</option></select>
-          </div>
-        </div>
-        <div class="glossary-summary">
-          <p id="glossary-count" role="status"></p>
-          <button type="button" id="glossary-benchmarks" aria-pressed="false" aria-controls="glossary-category glossary-results">Repères chiffrés</button>
-        </div>
-        <div id="glossary-results" role="region" aria-label="Résultats du lexique" tabindex="0"></div>
-      </dialog>
-      <dialog id="signal-guide" aria-labelledby="signal-title">
-        <div class="signal-heading">
-          <h2 id="signal-title">Voir mon signal</h2>
-          <form method="dialog"><button type="submit" id="signal-close">Fermer</button></form>
-        </div>
-        <p id="signal-device" role="status"></p>
-        <div class="signal-layout">
-          <div>
-            <label for="signal-family">Choisir votre téléphone</label>
-            <select id="signal-family" autofocus><option value="">Sélectionner une famille</option></select>
-          </div>
-          <div id="signal-instructions" role="region" aria-labelledby="signal-method">
-            <h3 id="signal-method"></h3>
-            <p id="signal-scope" class="hint"></p>
-            <ol id="signal-steps"></ol>
-            <div id="signal-code-box" class="signal-code-box" hidden>
-              <label for="signal-code" id="signal-code-label"></label>
-              <div class="signal-copy">
-                <input id="signal-code" type="text" readonly spellcheck="false" dir="ltr" aria-describedby="signal-code-help">
-                <button type="button" id="signal-copy" data-copy-code>Copier le code</button>
-              </div>
-              <p id="signal-copy-status" role="status"></p>
-              <p id="signal-code-help" class="hint" hidden></p>
-            </div>
-            <p id="signal-limit" class="hint"></p>
-            <div id="signal-extra"></div>
-            <details id="signal-sources"><summary>Sources de la procédure</summary><ul></ul></details>
-          </div>
-        </div>
-        <details id="signal-reading"><summary id="signal-reading-toggle">Comprendre bande, canal et PCI</summary>
-          <dl>
-            <dt>Bande</dt><dd>Plage de fréquences, par exemple B12 en LTE ou n78 en 5G NR.</dd>
-            <dt>Canal</dt><dd>EARFCN en LTE ou NR-ARFCN en 5G repère une fréquence sur la grille de la technologie.</dd>
-            <dt>PCI</dt><dd>Identité physique réutilisable. Relève le PCI de la cellule servante avec la bande et le canal. À lui seul, il ne désigne pas une tour ou un secteur unique.</dd>
-          </dl>
-          <p class="hint">Suis le chemin de ta fiche téléphone. Certains appareils affichent seulement les dBm ou les barres.</p>
-        </details>
-        <p class="hint signal-note">Procédures documentées, sans essai sur téléphone physique. Les menus varient selon le modèle, la version et l’opérateur.</p>
-      </dialog>
-      <template id="galaxy-band-template">
-        <figure class="galaxy-tutorial" aria-labelledby="galaxy-caption">
-          <figcaption id="galaxy-caption">Essai d’une bande LTE · parcours illustré</figcaption>
-          <p>Sur ton propre Galaxy seulement. Un essai peut couper le réseau et les appels. Si le téléphone est indispensable, contente-toi de la lecture. Continue uniquement si tu vois les menus indiqués et les options de retour.</p>
-          <ol>
-            <li><h4>Préparer le retour normal</h4>
-              <p>Note la SIM et la configuration initiale. Pour revenir, rouvre <b>*#2263#</b> dans Téléphone Samsung sur la même SIM.</p>
-              <ul class="galaxy-route" aria-label="Chemin de retour">
-                <li><b>Select All Bands / All Band</b><span>Si toutes les bandes étaient actives. Sinon, reproduis la sélection notée.</span></li>
-                <li><b>Apply Band Configuration</b><span>Applique, puis vérifie de nouveau la réception.</span></li>
-              </ul>
-              <div class="signal-code-box">
-                <label for="galaxy-band-code">Code de sélection de bandes · certains Galaxy</label>
-                <div class="signal-copy">
-                  <input id="galaxy-band-code" readonly spellcheck="false" dir="ltr" aria-describedby="galaxy-band-help">
-                  <button type="button" data-copy-code aria-label="Copier le code de sélection Samsung">Copier le code</button>
-                </div>
-                <p role="status"></p>
-                <p class="hint" id="galaxy-band-help">Ce code est propre à certains Samsung. S’il reste fermé ou si le repli manque, quitte sans changer les réglages et utilise l’état de la SIM.</p>
-              </div>
-            </li>
-            <li><h4>Essayer une seule bande LTE</h4>
-              <p>Sur la même SIM, <b>Clear All Bands</b> enlève la sélection. N’applique jamais une sélection vide.</p>
-              <ul class="galaxy-route" aria-label="Chemin du test LTE">
-                <li><b>LTE Band Preference</b><span>Coche une seule bande LTE.</span></li>
-                <li><b>Go Main</b><span>Vérifie la bande cochée.</span></li>
-                <li><b>Apply Band Configuration</b><span>Applique la sélection vérifiée.</span></li>
-              </ul>
-              <p>En 5G NSA, conserve l’ancrage LTE et évite toute sélection NR seule.</p>
-            </li>
-            <li><h4>Observer puis rétablir</h4>
-              <p>Ouvre <b>*#0011#</b> pour lire la cellule servante. Une bande peut contenir plusieurs canaux et secteurs. Le choix d’une bande ne verrouille ni fréquence ni secteur. Termine l’essai bref en rétablissant la configuration initiale, puis vérifie le retour de la réception.</p>
-            </li>
-          </ol>
-        </figure>
-      </template>
+      <p id="count" class="visually-hidden" role="status"></p>
       <div id="results"></div>
     </section>
+    <dialog id="glossary" aria-labelledby="glossary-title">
+      <div class="signal-heading">
+        <h2 id="glossary-title" tabindex="-1" autofocus>Lexique et normes</h2>
+        <form method="dialog"><button type="submit" id="glossary-close">Fermer</button></form>
+      </div>
+      <div class="glossary-controls">
+        <div>
+          <label for="glossary-search">Rechercher dans le lexique</label>
+          <input id="glossary-search" type="search" placeholder="Sigle, terme ou norme" autocomplete="off">
+        </div>
+        <div>
+          <label for="glossary-category">Catégorie</label>
+          <select id="glossary-category"><option value="">Toutes les catégories</option></select>
+        </div>
+      </div>
+      <div class="glossary-summary">
+        <label class="benchmark-toggle" for="glossary-benchmarks">
+          <input type="checkbox" id="glossary-benchmarks" aria-controls="glossary-category glossary-results" autocomplete="off">
+          <span>Repères chiffrés</span>
+        </label>
+      </div>
+      <p id="glossary-count" class="visually-hidden" role="status"></p>
+      <div id="glossary-results" role="region" aria-label="Résultats du lexique" tabindex="0"></div>
+    </dialog>
+    <dialog id="signal-guide" aria-labelledby="signal-title">
+      <div class="signal-heading">
+        <h2 id="signal-title">Voir mon signal</h2>
+        <form method="dialog"><button type="submit" id="signal-close">Fermer</button></form>
+      </div>
+      <p id="signal-device" role="status"></p>
+      <div class="signal-layout">
+        <div>
+          <label for="signal-family">Choisir votre téléphone</label>
+          <select id="signal-family" autofocus><option value="">Sélectionner une famille</option></select>
+        </div>
+        <div id="signal-instructions" role="region" aria-labelledby="signal-method">
+          <h3 id="signal-method"></h3>
+          <p id="signal-scope" class="hint"></p>
+          <ol id="signal-steps"></ol>
+          <div id="signal-code-box" class="signal-code-box" hidden>
+            <label for="signal-code" id="signal-code-label"></label>
+            <div class="signal-copy">
+              <input id="signal-code" type="text" readonly spellcheck="false" dir="ltr" aria-describedby="signal-code-help">
+              <button type="button" id="signal-copy" data-copy-code>Copier le code</button>
+            </div>
+            <p id="signal-copy-status" role="status"></p>
+            <p id="signal-code-help" class="hint" hidden></p>
+          </div>
+          <p id="signal-limit" class="hint"></p>
+          <div id="signal-extra"></div>
+          <details id="signal-sources"><summary>Sources de la procédure</summary><ul></ul></details>
+        </div>
+      </div>
+      <details id="signal-reading"><summary id="signal-reading-toggle">Comprendre bande, canal et PCI</summary>
+        <dl>
+          <dt>Bande</dt><dd>Plage de fréquences, par exemple B12 en LTE ou n78 en 5G NR.</dd>
+          <dt>Canal</dt><dd>EARFCN en LTE ou NR-ARFCN en 5G repère une fréquence sur la grille de la technologie.</dd>
+          <dt>PCI</dt><dd>Identité physique réutilisable. Relève le PCI de la cellule servante avec la bande et le canal. À lui seul, il ne désigne pas une tour ou un secteur unique.</dd>
+        </dl>
+        <p class="hint">Suis le chemin de ta fiche téléphone. Certains appareils affichent seulement les dBm ou les barres.</p>
+      </details>
+      <p class="hint signal-note">Procédures documentées, sans essai sur téléphone physique. Les menus varient selon le modèle, la version et l’opérateur.</p>
+    </dialog>
+    <template id="galaxy-band-template">
+      <figure class="galaxy-tutorial" aria-labelledby="galaxy-caption">
+        <figcaption id="galaxy-caption">Essai d’une bande LTE · parcours illustré</figcaption>
+        <p>Sur ton propre Galaxy seulement. Un essai peut couper le réseau et les appels. Si le téléphone est indispensable, contente-toi de la lecture. Continue uniquement si tu vois les menus indiqués et les options de retour.</p>
+        <ol>
+          <li><h4>Préparer le retour normal</h4>
+            <p>Note la SIM et la configuration initiale. Pour revenir, rouvre <b>*#2263#</b> dans Téléphone Samsung sur la même SIM.</p>
+            <ul class="galaxy-route" aria-label="Chemin de retour">
+              <li><b>Select All Bands / All Band</b><span>Si toutes les bandes étaient actives. Sinon, reproduis la sélection notée.</span></li>
+              <li><b>Apply Band Configuration</b><span>Applique, puis vérifie de nouveau la réception.</span></li>
+            </ul>
+            <div class="signal-code-box">
+              <label for="galaxy-band-code">Code de sélection de bandes · certains Galaxy</label>
+              <div class="signal-copy">
+                <input id="galaxy-band-code" readonly spellcheck="false" dir="ltr" aria-describedby="galaxy-band-help">
+                <button type="button" data-copy-code aria-label="Copier le code de sélection Samsung">Copier le code</button>
+              </div>
+              <p role="status"></p>
+              <p class="hint" id="galaxy-band-help">Ce code est propre à certains Samsung. S’il reste fermé ou si le repli manque, quitte sans changer les réglages et utilise l’état de la SIM.</p>
+            </div>
+          </li>
+          <li><h4>Essayer une seule bande LTE</h4>
+            <p>Sur la même SIM, <b>Clear All Bands</b> enlève la sélection. N’applique jamais une sélection vide.</p>
+            <ul class="galaxy-route" aria-label="Chemin du test LTE">
+              <li><b>LTE Band Preference</b><span>Coche une seule bande LTE.</span></li>
+              <li><b>Go Main</b><span>Vérifie la bande cochée.</span></li>
+              <li><b>Apply Band Configuration</b><span>Applique la sélection vérifiée.</span></li>
+            </ul>
+            <p>En 5G NSA, conserve l’ancrage LTE et évite toute sélection NR seule.</p>
+          </li>
+          <li><h4>Observer puis rétablir</h4>
+            <p>Ouvre <b>*#0011#</b> pour lire la cellule servante. Une bande peut contenir plusieurs canaux et secteurs. Le choix d’une bande ne verrouille ni fréquence ni secteur. Termine l’essai bref en rétablissant la configuration initiale, puis vérifie le retour de la réception.</p>
+          </li>
+        </ol>
+      </figure>
+    </template>
     <section id="tools" hidden>
       <h2>Écart entre deux lectures</h2>
       <p>Compare deux valeurs mesurées de la même façon. Leur écart en dB exprime un rapport de puissance.</p>
@@ -228,7 +235,7 @@
         <a href="https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/spectrum-allocation/spectrum-auctions">Enchères du spectre, ISDE</a>
       </p>
       <p>Outil indépendant, sans affiliation à un opérateur de télécommunications. Vérifie les documents autorisés et les procédures en vigueur avant une intervention. Aucune donnée de site ni collecte de données personnelles.</p>
-      <small>VERSION 1.2.6 · RÉFÉRENCE PUBLIQUE</small>
+      <small>VERSION 1.2.7 · RÉFÉRENCE PUBLIQUE</small>
     </footer>
   </main>
 </body>

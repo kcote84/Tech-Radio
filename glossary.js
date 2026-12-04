@@ -8,7 +8,6 @@
   const category = by('glossary-category');
   const results = by('glossary-results');
   const mode = by('glossary-benchmarks');
-  const hasBenchmarks = () => mode.getAttribute('aria-pressed') === 'true';
   const savedCategories = new Map();
   const examples = new Map(spectrumExamples.map(entry => [entry.ref, entry]));
 
@@ -88,10 +87,10 @@
   const glossary = indexSections(glossarySections);
   const benchmarks = indexSections(benchmarkSections);
   function setCategories() {
-    const names = hasBenchmarks() ? benchmarks.map(s => s.type) : glossary.map(s => s.name);
+    const names = mode.checked ? benchmarks.map(s => s.type) : glossary.map(s => s.name);
     category.replaceChildren(new Option('Toutes les catégories', ''));
     for (const name of new Set(names)) category.add(new Option(name, name));
-    category.value = savedCategories.get(hasBenchmarks()) || '';
+    category.value = savedCategories.get(mode.checked) || '';
   }
 
   function sourceDetails(section, matches) {
@@ -115,7 +114,8 @@
     const exact = item => item.codes.includes(code);
     const groups = [];
     let count = 0;
-    const numeric = hasBenchmarks();
+    const numeric = mode.checked;
+    savedCategories.set(numeric, category.value);
     for (const section of numeric ? benchmarks : glossary) {
       if (category.value && category.value !== (section.type || section.name)) continue;
       const matches = section.entries.filter(item => exact(item) || words.every(word => item.text.includes(word)));
@@ -137,16 +137,15 @@
     results.replaceChildren(...groups.map(item => item.group));
     results.scrollTop = 0;
     const unit = numeric ? 'repère' : 'entrée';
-    by('glossary-count').textContent = count ? count + ' ' + unit + (count === 1 ? '' : 's') :
+    const status = by('glossary-count');
+    status.classList.toggle('visually-hidden', count > 0);
+    status.textContent = count ? count + ' ' + unit + (count === 1 ? '' : 's') :
       'Aucun résultat. Essaie un autre terme ou une autre catégorie.';
   }
 
   setCategories();
-  mode.addEventListener('click', () => {
-    savedCategories.set(hasBenchmarks(), category.value);
-    mode.setAttribute('aria-pressed', String(!hasBenchmarks()));
-    dialog.classList.toggle('show-benchmarks', hasBenchmarks());
-    search.placeholder = hasBenchmarks() ? 'Sigle, valeur ou norme' : 'Sigle, terme ou norme';
+  mode.addEventListener('change', () => {
+    search.placeholder = mode.checked ? 'Sigle, valeur ou norme' : 'Sigle, terme ou norme';
     setCategories();
     render();
   });

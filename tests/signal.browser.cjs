@@ -148,7 +148,7 @@ for (const [engine, profile] of [['Chromium', android], ['WebKit', iphone]]) {
       await page.evaluate(clipboardFixture);
       if (engine === 'Chromium') assert.deepEqual(await page.evaluate(() => window.modelRequests), []);
       await page.locator('#search').fill('3550');
-      assert.deepEqual(await page.locator('nav button').allInnerTexts(), ['Bandes', 'Calculs', 'Boussole']);
+      assert.deepEqual(await page.locator('nav [aria-haspopup="dialog"]').allInnerTexts(), ['Voir mon signal', 'Lexique et normes']);
       await trigger(page).click();
       const id = engine === 'Chromium' ? 'pixel' : 'iphone';
       await page.waitForFunction(id => document.querySelector('#signal-family').value === id, id);
