@@ -27,6 +27,9 @@
       openBands: bands().filter(row => row.open).map(bandId),
       manual: by('compass-manual').getAttribute('aria-pressed') === 'true',
       info: by('band-info').open,
+      signal: by('signal-guide').open ? {
+        manual: by('signal-family').dataset.manual, sources: by('signal-sources').open, scroll: by('signal-guide').scrollTop
+      } : null,
       focus: active.id,
       focusedBand: active.matches('#results summary') ? bandId(active.parentElement) : null,
       selection: typeof active.selectionStart === 'number' ? [active.selectionStart, active.selectionEnd, active.selectionDirection] : null,
@@ -48,11 +51,14 @@
     for (const row of rows) row.open = view.openBands.includes(bandId(row));
     if (view.manual) by('compass-manual').click();
     if (view.info && !by('bands').hidden) by('band-info').showModal();
+    if (view.signal && !by('bands').hidden) {
+      by('signal-guide').dispatchEvent(new CustomEvent('radio-terrain:restore-guide', {detail: view.signal}));
+    }
     const focused = by(view.focus) || rows.find(row => bandId(row) === view.focusedBand)?.querySelector('summary');
     if (focused) {
       focused.focus({preventScroll: true});
       if (view.selection && typeof focused.selectionStart === 'number') focused.setSelectionRange(...view.selection);
-    } else if (!by('band-info').open) {
+    } else if (!by('band-info').open && !by('signal-guide').open) {
       document.activeElement.blur();
     }
     window.scrollTo(0, view.scrollY);

@@ -14,7 +14,19 @@ La mention **Installée** apparaît à côté de l’état hors ligne dans l’e
 
 ## Utiliser les trois onglets hors ligne
 
-Ouvre l’app une première fois en ligne et attends **Prêt hors ligne** dans l’en-tête. Les bandes, les filtres, le calcul, la boussole manuelle et l’aide à l’installation restent disponibles après rechargement sans réseau. Les documents de référence externes nécessitent une connexion.
+Ouvre l’app une première fois en ligne et attends **Prêt hors ligne** dans l’en-tête. Les bandes, les filtres, le calcul, la boussole manuelle, l’aide à l’installation et le guide **Voir mon signal** restent disponibles après rechargement sans réseau. Les documents de référence externes nécessitent une connexion.
+
+## Voir mon signal
+
+Dans **Bandes**, touche **Voir mon signal** près du nombre de résultats. Sur ordinateur, choisis le téléphone dont tu veux consulter la procédure. Sur mobile, tu peux corriger la famille proposée ou sélectionner **Modèle inconnu**. Une référence telle que `SM-S921W` est affichée telle que le navigateur la fournit. Sur un iPhone dont le navigateur indique uniquement la famille, le guide affiche « Apple iPhone ».
+
+Le guide réunit 24 familles et deux choix de repli. Chaque fiche précise les modèles ou la version documentés. Les sources comprennent notamment des guides canadiens pour TELUS et Rogers ainsi que ceux de TCL et de ZTE. Les barres donnent une indication approximative. Pour comparer deux lectures en dBm, vérifie qu’elles concernent la même ligne, la même technologie et la même mesure (par exemple le RSRP). [Catalogue des procédures et de leurs sources](signal-data.js)
+
+Trois fiches proposent un code de consultation à saisir soi-même dans l’app Téléphone. Pour l’iPhone, le guide canadien de SureCall documente l’ouverture de Field Test. Apple décrit les barres et les indicateurs double SIM. Pour les Xiaomi compatibles, le constructeur documente l’ouverture des informations du téléphone. Android permet de désactiver ce menu. Les chemins et les mesures disponibles varient avec le modèle, la version et l’opérateur. **Copier le code** agit sur un clic. Si le navigateur refuse, le code est sélectionné pour permettre la copie manuelle. [SureCall Canada, p. 27](https://surecall.com/content/prod_downloads/user-guides/Flare_3.0_Canada_User_Guide.pdf#page=28) · [Apple Canada](https://support.apple.com/fr-ca/guide/iphone/iphef7bb57dc/ios) · [Xiaomi](https://www.mi.com/my/support/faq/details/KA-07141/) · [AOSP](https://android.googlesource.com/platform/packages/apps/Settings/+/8839335d58b)
+
+Sur **Google Pixel**, tu peux copier `*#*#4636#*#*` et le coller dans **Téléphone → Clavier**. Si nécessaire, efface le dernier `*` et tape-le à la main, sans appuyer sur **Appeler**. Si le menu s’ouvre, consulte la force du signal sans modifier les réglages. Ce menu facultatif d’AOSP dépend du modèle, de la version, de l’opérateur et du composeur. Google ne garantit pas sa disponibilité sur chaque Pixel. Le chemin de repli documenté par Google est **Paramètres → À propos du téléphone → État de la carte SIM**. [AOSP Settings · TestingSettingsBroadcastReceiver](https://android.googlesource.com/platform/packages/apps/Settings/+/8839335d58b385a0b252126b90c9794ff63a08f1/src/com/android/settings/TestingSettingsBroadcastReceiver.java) · [Aide Google Pixel](https://support.google.com/pixelphone/answer/10402530?hl=fr)
+
+L’identification utilise localement les indications explicites du navigateur. À l’ouverture du guide sur un téléphone compatible, l’app peut demander le champ `model` des User-Agent Client Hints. Une information absente ou contradictoire laisse le choix manuel accessible. La largeur d’écran sert uniquement à la mise en page. Le modèle reste en mémoire dans la fenêtre. L’app ne lit ni le modem ni la position et ne transmet aucune mesure ou identification. [Documentation Chromium sur les Client Hints](https://developer.chrome.com/docs/privacy-security/user-agent-client-hints)
 
 ## Mises à jour automatiques
 
@@ -22,7 +34,7 @@ Ouvre l’app une première fois en ligne et attends **Prêt hors ligne** dans l
 
 À partir de la **1.2.3**, l’app installée affiche la nouvelle version dans la même ouverture. Le navigateur télécharge l’ensemble des ressources dans un cache distinct et vérifie chaque empreinte SHA-256. Une fois ce cache complet, le nouveau service worker prend le contrôle. La fenêtre installée compare sa version à celle du worker et se rafraîchit une fois si elles diffèrent. La première installation conserve la page affichée. [Cycle de vie du service worker](https://web.dev/articles/service-worker-lifecycle)
 
-Pour ce rafraîchissement, chaque fenêtre garde sa recherche, son filtre, les bandes dépliées, l’onglet actif, les deux lectures en dBm et les réglages manuels de boussole dans son stockage de session local. L’app restaure ces données puis les retire du stockage. Pour reprendre un cap en direct après le rafraîchissement, touche **Activer**. Si le navigateur bloque la sauvegarde, la saisie reste à l’écran. Un onglet ordinaire conserve également sa page jusqu’à sa prochaine navigation.
+Pour ce rafraîchissement, chaque fenêtre garde sa recherche, son filtre, les bandes dépliées, l’onglet actif, les deux lectures en dBm et les réglages manuels de boussole dans son stockage de session local. Si le guide de signal est ouvert, il reprend aussi la famille choisie manuellement et l’ouverture de ses sources. L’app restaure ces données puis les retire du stockage. Pour reprendre un cap en direct après le rafraîchissement, touche **Activer**. Si le navigateur bloque la sauvegarde, la saisie reste à l’écran. Un onglet ordinaire conserve également sa page jusqu’à sa prochaine navigation.
 
 **Transition depuis la 1.2.2.** Si cette version est déjà à l’écran quand la 1.2.3 arrive, la recherche en cours reste intacte. Une actualisation ou une réouverture affiche la 1.2.3, même hors ligne si le téléchargement est terminé. Cette étape est propre à la page 1.2.2 déjà distribuée. Les mises à jour suivantes s’appliquent automatiquement dans la fenêtre installée.
 
@@ -64,11 +76,13 @@ npm test
 
 La suite ouvre l’app sous `/Tech-Radio/` dans Chromium et WebKit à 390 px. Elle vérifie aussi le bouton Installer, n78 et 3550 MHz. Les tests de mise à jour servent plusieurs versions sur la même origine avec de vrais service workers. Ils retardent un fichier, renvoient une ancienne ressource avec HTTP 200, interrompent un téléchargement et arrêtent le serveur pour vérifier le redémarrage hors ligne. Les tests de boussole simulent les permissions et les mesures des capteurs. Le cadran, les commandes et le stockage hors ligne s’exécutent dans les navigateurs du PC.
 
-Pour inclure le passage de la vraie 1.2.2 à la 1.2.3, définir la variable d’environnement `RADIO_TERRAIN_PREVIOUS` sur `9fbc729` (version publique 1.2.2) ou `d539e09` (même arbre local). Les tests servent les octets de cette version depuis Git, puis la 1.2.3, puis une version d’essai sur la même origine. Ils comptent les navigations dans Chromium et WebKit et vérifient les ressources en cache et les saisies restaurées. Les signaux de mode installé mobile sont simulés sur le PC.
+Les tests du guide couvrent les profils mobiles Android et iPhone à 320 et 390 px, le choix sur ordinateur, les indications contradictoires, la correction manuelle, le presse-papier refusé et les procédures accessibles après l’arrêt du serveur. Sur le profil Pixel 7, Chromium copie le code et le recolle dans un champ local avec son propre presse-papier, en ligne puis hors ligne. Le test vérifie aussi la sélection manuelle quand la permission d’écriture est refusée. Les appareils sont simulés sur PC. Les procédures de consultation du modem proviennent de la documentation publique et n’ont pas été testées sur téléphone physique.
+
+Pour inclure la migration réelle, définis `RADIO_TERRAIN_PREVIOUS` sur le commit public 1.2.3 ci-dessous, ou sur `7564e4a` (même arbre local). Le serveur d’essai sert les octets de ce commit, puis la 1.2.4, puis une version d’essai sur la même origine. Les tests comptent les rechargements automatiques dans Chromium et WebKit, vérifient les empreintes du cache et contrôlent la recherche et le guide restaurés. Le scénario antérieur reste disponible avec `9fbc729` pour la 1.2.2.
 
 ```powershell
-$env:RADIO_TERRAIN_PREVIOUS = '9fbc729'
-node --test --test-concurrency=1 radio.test.cjs tests/mobile.browser.cjs tests/updates.browser.cjs tests/compass.browser.cjs
+$env:RADIO_TERRAIN_PREVIOUS = '194317b5ff8d16c73a4ed37e499c4e94b90ced1c'
+npm test
 ```
 
 ### Préparer les ressources d’une version

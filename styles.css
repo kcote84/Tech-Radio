@@ -17,6 +17,46 @@ nav { margin-top: 18px; }
 #band-info::backdrop { background: rgb(5 13 20 / 75%); }
 #band-info h2 { margin: 0; font-size: 1.1rem; }
 
+.band-summary, .signal-heading, .signal-copy { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+#signal-open { background: transparent; color: var(--mint); font-size: .9rem; }
+#signal-guide {
+  width: min(44rem, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--txt);
+}
+#signal-guide::backdrop { background: rgb(5 13 20 / 75%); }
+.signal-heading h2 { margin: 0; font-size: 1.25rem; }
+#signal-device { margin: 4px 0 16px; }
+.signal-layout { display: grid; gap: 16px; }
+.signal-layout > div { min-width: 0; }
+#signal-family {
+  width: 100%; min-height: 44px; font: inherit; padding: 8px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--txt);
+}
+.signal-layout label { margin: 0 0 6px; font-size: .9rem; }
+#signal-method { margin: 0; color: var(--mint); font-size: 1.05rem; }
+#signal-scope { margin: 3px 0 0; }
+#signal-steps { padding-inline-start: 1.4rem; line-height: 1.45; }
+#signal-steps li + li { margin-top: .5em; }
+#signal-steps li::marker { color: var(--mint); font-weight: 700; }
+.signal-copy { flex-wrap: wrap; justify-content: start; }
+#signal-code { width: calc(15ch + 22px); min-height: 44px; font: 1rem ui-monospace, monospace; margin: 0; padding-inline: 8px; }
+#signal-copy-status { margin: 4px 0; color: var(--mint); font-size: .88rem; }
+#signal-sources { background: var(--bg); margin-bottom: 0; }
+#signal-sources summary { min-height: 44px; font-size: .9rem; }
+#signal-sources ul { margin-top: 0; padding-inline: 30px 12px; }
+#signal-sources a { display: inline-block; padding-block: 5px; }
+.signal-note { border-top: 1px solid var(--border); padding-top: 10px; margin: 14px 0 0; }
+@media (min-width: 720px) {
+  .signal-layout { grid-template-columns: minmax(12rem, 1fr) minmax(0, 1.8fr); gap: 24px; }
+  #signal-family option { padding: 5px 2px; }
+}
+
 .bar {
   flex-wrap: wrap;
   gap: 10px 16px;

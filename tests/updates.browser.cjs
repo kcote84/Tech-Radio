@@ -359,10 +359,10 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
   });
 
   if (process.env.RADIO_TERRAIN_PREVIOUS) {
-    test(name + ' : vraie 1.2.2, première réouverture, puis mise à jour dans la même fenêtre', {timeout: 60000}, async t => {
-      const ref = process.env.RADIO_TERRAIN_PREVIOUS;
-      const previousVersion = JSON.parse(execFileSync('git', ['show', ref + ':package.json'])).version;
-      assert.equal(previousVersion, '1.2.2');
+    const ref = process.env.RADIO_TERRAIN_PREVIOUS;
+    const previousVersion = JSON.parse(execFileSync('git', ['show', ref + ':package.json'])).version;
+    test(name + ' : vraie ' + previousVersion + ' → ' + version + ' puis ' + next + ' sur la même origine', {timeout: 60000}, async t => {
+      assert.ok(['1.2.2', '1.2.3'].includes(previousVersion));
       const tracked = new Set(execFileSync('git', ['ls-tree', '--name-only', ref], {encoding:'utf8'}).trimEnd().split(/\r?\n/));
       const old = new Map();
       for (const file of first.keys()) {
@@ -388,6 +388,38 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
       await visibleVersion(arriving, previousVersion);
       const openingOrigin = await startSearch(arriving);
       unblock();
+      if (previousVersion === '1.2.3') {
+        // Aucune navigation déclenchée par le test après l’ouverture. Le client 1.2.3 est servi tel que publié.
+        await visibleVersion(arriving, version);
+        await visibleVersion(page, version);
+        await activated(arriving, site.url, version, first);
+        await repeatNotifications(arriving);
+        assert.equal(oldNavigations(), 1);
+        assert.equal(openingNavigations(), 2);
+        assert.notEqual(await arriving.evaluate(() => performance.timeOrigin), openingOrigin);
+        await intact(page);
+        await intact(arriving);
+        await site.stopServer();
+        await offline(context, arriving);
+        await arriving.getByRole('button', {name:'Voir mon signal'}).click();
+        await arriving.locator('#signal-family').selectOption('iphone');
+        assert.equal(await arriving.locator('#signal-code').inputValue(), '*3001#12345#*');
+        await arriving.locator('#signal-sources summary').click();
+        release = second;
+        if (name === 'WebKit') await context.setOffline(true);
+        await site.resumeServer();
+        await context.setOffline(false);
+        await visibleVersion(arriving, next);
+        await activated(arriving, site.url, next, second);
+        await repeatNotifications(arriving);
+        assert.equal(openingNavigations(), 3);
+        await intact(arriving);
+        assert.ok(await arriving.locator('#signal-guide').isVisible());
+        assert.equal(await arriving.locator('#signal-family').inputValue(), 'iphone');
+        assert.ok(await arriving.locator('#signal-sources').evaluate(el => el.open));
+        assert.equal(await arriving.evaluate(() => sessionStorage.length), 0);
+        return;
+      }
       await activated(arriving, site.url, version, first);
       await repeatNotifications(arriving);
       await intact(page, origin);

@@ -5,6 +5,8 @@ const { bandRows } = require('./data.js');
 const { lookup, frequency, parseMeasurement } = require('./app.js');
 const { buildRelease, readAsset } = require('./scripts/release.cjs');
 const { readHeading, cardinal, shortestTurn, parseAzimuth } = require('./compass.js');
+const { signalGuides } = require('./signal-data.js');
+const { detectSignalPhone } = require('./signal.js');
 
 const bandsFor = (query, technique = 'all') => lookup(query, technique, bandRows).map(row => row[0]);
 
@@ -87,4 +89,52 @@ test('azimut facultatif, limites et rotation la plus courte', () => {
   assert.equal(shortestTurn(0, 359), -1);
   assert.equal(shortestTurn(300, 120), -180);
   assert.equal(shortestTurn(120, 120), 0);
+});
+
+test('signal : chaque procédure fournit un exemple, des étapes, une limite et des sources publiques', () => {
+  for (const [id, guide] of Object.entries(signalGuides)) {
+    assert.ok(guide.name && guide.title && guide.scope && guide.steps.length && guide.limit && guide.sources.length, id);
+    for (const [label, url] of guide.sources) assert.ok(label && new URL(url).protocol === 'https:', id);
+  }
+  assert.deepEqual(Object.fromEntries(Object.entries(signalGuides).filter(([, guide]) => guide.code)
+    .map(([id, guide]) => [id, guide.code])), {iphone:'*3001#12345#*', pixel:'*#*#4636#*#*', xiaomi:'*#*#4636#*#*'});
+});
+
+const androidUA = model => 'Mozilla/5.0 (Linux; Android 14; ' + model + ') Chrome/130.0 Mobile Safari/537.36';
+const androidHints = {platform:'Android', mobile:true};
+const iosUA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_3 like Mac OS X) AppleWebKit/605.1 Mobile/15E148 Safari/604.1';
+test('signal : famille, référence déclarée et modèle masqué en Android et iOS', () => {
+  const phone = (legacy, model) => detectSignalPhone(androidUA(legacy), androidHints, model);
+  assert.deepEqual(phone('K', 'Pixel 9 Pro'), {platform:'android', family:'pixel', model:'Pixel 9 Pro', conflict:false});
+  assert.equal(phone('Pixel 7 Build/TQ3A; wv', '').model, 'Pixel 7');
+  assert.equal(phone('moto g(30) Build/RRCS', '').model, 'moto g(30)');
+  assert.equal(phone('K', 'SM-S921W').family, 'galaxy');
+  assert.equal(phone('K', 'SM-S921W').model, 'SM-S921W');
+  assert.equal(phone('K', 'CPH2451').family, 'android');
+  assert.equal(phone('K', 'CPH2451').model, 'CPH2451');
+  assert.equal(phone('K', 'Galaxy').model, '');
+  assert.equal(phone('K', 'Galaxy').family, 'galaxy');
+  for (const model of ['', 'K', 'unknown', 'sdk gphone64 arm64']) {
+    assert.deepEqual(phone('K', model), {platform:'android', family:'android', model:'', conflict:false});
+  }
+  assert.equal(detectSignalPhone(androidUA('K') + ' SamsungBrowser/25').family, 'android');
+  assert.deepEqual(detectSignalPhone(iosUA), {platform:'ios', family:'iphone', model:'', conflict:false});
+  assert.equal(detectSignalPhone(iosUA.replace('(iPhone;', '(iPhone15,4;')).model, 'iPhone15,4');
+  assert.equal(detectSignalPhone(iosUA, {platform:'iOS', mobile:true}, 'iPhone 15 Pro').model, 'iPhone 15 Pro');
+});
+
+test('signal : divergences de sources, tablettes et ordinateurs laissent le choix ouvert', () => {
+  for (const phone of [
+    detectSignalPhone(iosUA, androidHints), detectSignalPhone(androidUA('K'), {platform:'Windows', mobile:false}),
+    detectSignalPhone(androidUA('Pixel 8'), androidHints, 'SM-S921W'), detectSignalPhone(androidUA('Pixel 8'), androidHints, 'Pixel 9'),
+    detectSignalPhone(androidUA('K'), androidHints, 'iPhone15,4'), detectSignalPhone(androidUA('K') + ' iPhone'),
+    detectSignalPhone(androidUA('Samsung'), androidHints, 'Pixel 7'),
+    detectSignalPhone(iosUA.replace('(iPhone;', '(iPhone15,4;'), {platform:'iOS', mobile:true}, 'iPhone17,1'),
+    detectSignalPhone('Mozilla/5.0 (Macintosh; Intel Mac OS X)', androidHints)
+  ]) assert.deepEqual(phone, {platform:'unknown', family:'', model:'', conflict:true});
+  assert.equal(detectSignalPhone('Mozilla/5.0 (Windows NT 10.0; Win64; x64)').platform, 'desktop');
+  assert.equal(detectSignalPhone('Mozilla/5.0 (Macintosh; Intel Mac OS X)').platform, 'desktop');
+  assert.equal(detectSignalPhone('Mozilla/5.0 (iPad; CPU OS 17_3 like Mac OS X) Mobile').family, '');
+  assert.equal(detectSignalPhone('Mozilla/5.0 (Linux; Android 13; Pixel Tablet)', {platform:'Android', mobile:false}).family, '');
+  assert.equal(detectSignalPhone('Téléphone sans identification').family, '');
 });
