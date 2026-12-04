@@ -1,6 +1,6 @@
 # Radio Terrain
 
-Cet aide-mémoire en français canadien présente trois onglets sous l’en-tête. **Bandes** permet de rechercher une fréquence parmi 16 bandes LTE et 14 bandes 5G NR. **Calculs** compare deux lectures en dBm. **Boussole** affiche un cap et l’écart vers un azimut cible. Le catalogue est public et indépendant de Bell et des fabricants.
+Cet aide-mémoire en français canadien présente trois onglets sous l’en-tête. **Bandes** permet de rechercher une fréquence parmi 16 bandes LTE et 14 bandes 5G NR. **Calculs** compare deux lectures en dBm. **Boussole** affiche un cap et l’écart vers un azimut cible. Le catalogue est public et indépendant des opérateurs de télécommunications et des fabricants.
 
 ## Installer l’app
 
@@ -10,7 +10,7 @@ Ouvre le site en HTTPS sur ton téléphone et touche **Installer l’app** en ha
 - **iPhone ou iPad.** L’aide indique comment ouvrir **Partager** dans Safari, choisir **Sur l’écran d’accueil** et confirmer avec **Ajouter**. Si l’option **Ouvrir comme app web** apparaît, active-la. [Guide d’Apple](https://support.apple.com/fr-ca/guide/iphone/iph42ab2f3a7/ios)
 - **Autres navigateurs.** L’aide décrit les commandes d’installation disponibles dans les menus. Elle se lit au clavier et se ferme avec **Fermer l’aide** ou la touche Échap.
 
-La mention **Installée** remplace le bouton au lancement en mode autonome (`display-mode: standalone` ou `navigator.standalone`) et lorsque la page reçoit `appinstalled`. Dans un onglet ordinaire, notamment Safari, une installation antérieure ou effectuée dans un autre navigateur peut être invisible. Le choix d’installation appartient au navigateur et à la personne qui le confirme. [Documentation Chromium](https://developer.chrome.com/docs/modern-web-guidance/guides/pwa/install-web-app)
+La mention **Installée** apparaît à côté de l’état hors ligne dans l’en-tête au lancement en mode autonome (`display-mode: standalone` ou `navigator.standalone`) et lorsque la page reçoit `appinstalled`. Dans un onglet ordinaire, notamment Safari, une installation antérieure ou effectuée dans un autre navigateur peut être invisible. Le choix d’installation appartient au navigateur et à la personne qui le confirme. [Documentation Chromium](https://developer.chrome.com/docs/modern-web-guidance/guides/pwa/install-web-app)
 
 ## Utiliser les trois onglets hors ligne
 
@@ -33,14 +33,14 @@ Ouvre **Boussole**, pose le téléphone à plat et vise avec le bord supérieur 
 
 ## Vérification du catalogue
 
-Les bornes montantes (UL), descendantes (DL) et le mode duplex des 30 entrées ont été comparés aux deux tableaux de la Release 18 le 3 décembre 2026.
+Les fréquences sont affichées du point de vue de la radio de la tour. **TX (DL)** est la plage où la tour émet vers le mobile. **RX (UL)** est celle où la tour reçoit le signal du mobile. Le bouton **i** près des filtres explique ces repères et la recherche en MHz, même hors ligne. Touche **Fermer** ou appuie sur **Échap** pour revenir aux résultats. Les bornes et le mode duplex des 30 entrées ont été comparés aux deux tableaux de la Release 18 le 3 décembre 2026.
 
 | Sélection | Référence publique |
 | --- | --- |
 | 16 bandes LTE | [3GPP TS 36.101 V18.7.0, tableau 5.5-1](https://etsi.org/deliver/etsi_ts/136100_136199/136101/18.07.00_60/ts_136101v180700p.pdf#page=45) |
 | 14 bandes NR FR1 | [3GPP TS 38.101-1 V18.15.0, tableau 5.2-1](https://www.etsi.org/deliver/etsi_ts/138100_138199/13810101/18.15.00_60/ts_13810101v181500p.pdf#page=36) |
 
-B29 (LTE) est classée FDD avec une descente de 717 à 728 MHz et une montée sur une autre bande en agrégation. n29 (NR) est classée SDL. Les fiches B66 et n77 précisent respectivement la condition d’agrégation en LTE et les plages canadiennes de n77.
+B29 (LTE) et n29 (NR) offrent un TX de 717 à 728 MHz et aucun RX tour sur cette bande. B29 est classée FDD et utilise une autre bande pour le RX en agrégation de porteuses. n29 est classée SDL. Les fiches B66 et n77 précisent respectivement la condition d’agrégation en LTE et les plages canadiennes de n77.
 
 La recherche inclut les bornes. **3550 MHz** donne **B48, n48, n77 et n78** dans cette sélection. Ces correspondances indiquent où se situe la fréquence parmi les plages normalisées. Les canaux utilisables, la largeur de porteuse, les restrictions régionales et le déploiement effectif demandent des renseignements distincts. [Contexte canadien du spectre — ISDE](https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/spectrum-allocation/spectrum-auctions)
 
@@ -58,7 +58,7 @@ npm test
 
 La suite ouvre l’app sous `/Tech-Radio/` dans Chromium et WebKit à 390 px. Elle vérifie aussi le bouton Installer, n78 et 3550 MHz. Les tests de mise à jour servent deux versions sur la même origine avec de vrais service workers. Ils retardent un fichier, renvoient une ancienne ressource avec HTTP 200, interrompent un téléchargement et arrêtent le serveur pour vérifier le redémarrage hors ligne. Les tests de boussole simulent les permissions et les mesures des capteurs. Le cadran, les commandes et le stockage hors ligne s’exécutent dans les navigateurs du PC.
 
-Pour tester le passage de 1.2.0 à 1.2.1, définir la variable d’environnement `RADIO_TERRAIN_PREVIOUS` sur `258d4ede` (version publique 1.2.0), puis exécuter `npm test`. Les tests lisent cette version dans Git et la servent en mémoire.
+Pour tester le passage de 1.2.1 à 1.2.2, définir la variable d’environnement `RADIO_TERRAIN_PREVIOUS` sur `4a4dc4e` (version publique 1.2.1), puis exécuter `npm test`. Les tests lisent cette version dans Git et la servent en mémoire.
 
 ### Préparer les ressources d’une version
 

@@ -2,12 +2,28 @@
 
 nav { margin-top: 18px; }
 
+#band-info-open { width: 44px; padding: 0; margin-inline-start: auto; border: 0; background: transparent; color: var(--mint); }
+#band-info-open span { display: inline-grid; place-items: center; width: 24px; height: 24px; border: 1px solid; border-radius: 50%; }
+#band-info {
+  width: min(24rem, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--txt);
+}
+#band-info::backdrop { background: rgb(5 13 20 / 75%); }
+#band-info h2 { margin: 0; font-size: 1.1rem; }
+
 .bar {
   flex-wrap: wrap;
   gap: 10px 16px;
   padding-block: 10px;
 }
 .bar .status { margin-inline-start: auto; }
+.bar:has(#install-status.badge) { column-gap: 6px; }
 #install-button {
   display: inline-flex;
   align-items: center;
@@ -32,8 +48,8 @@ nav { margin-top: 18px; }
   margin-inline: auto;
   padding-inline: clamp(16px, 4vw, 34px);
 }
-#install-status { margin: 0; color: var(--mint); font-size: .9rem; }
-#install-status:not(:empty) { padding-bottom: 12px; }
+#install-status:empty { position: absolute; }
+#install-status:not(.badge) { flex-basis: 100%; color: var(--mint); font-size: .9rem; }
 #install-help {
   margin: 0 0 16px;
   padding: clamp(16px, 3vw, 24px);

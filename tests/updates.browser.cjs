@@ -1,6 +1,7 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
+const { setTimeout: delay } = require('node:timers/promises');
 const { chromium, webkit } = require('playwright-core');
 const { startSite, openApp, android, iphone } = require('./site.cjs');
 const { buildRelease, readAsset } = require('../scripts/release.cjs');
@@ -21,8 +22,16 @@ after(async () => { await Promise.all(Object.values(engines).map(browser => brow
 async function controlled(page) {
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
 }
+async function waitForWorkerState(page, predicate, argument) {
+  // getRegistration() et caches.keys() sont asynchrones. Attendre leur résultat à chaque essai.
+  const deadline = Date.now() + 15000;
+  while (!await page.evaluate(predicate, argument)) {
+    if (Date.now() >= deadline) assert.fail('État du service worker attendu après 15 s : ' + predicate);
+    await delay(50);
+  }
+}
 async function waiting(page) {
-  await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.waiting?.state === 'installed');
+  await waitForWorkerState(page, async () => (await navigator.serviceWorker.getRegistration())?.waiting?.state === 'installed');
 }
 async function outsideScope(context, url) {
   const page = await context.newPage();
@@ -30,7 +39,7 @@ async function outsideScope(context, url) {
   return page;
 }
 async function activated(witness, url, expected) {
-  await witness.waitForFunction(async ({url, expected}) => {
+  await waitForWorkerState(witness, async ({url, expected}) => {
     const reg = await navigator.serviceWorker.getRegistration(url);
     const names = (await caches.keys()).filter(key => key.startsWith('radio-terrain:' + url + ':'));
     return reg?.active?.state === 'activated' && !reg.waiting && names.length === 1
@@ -77,7 +86,7 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
     await page.reload();
     await downloading;
     const origin = await startSearch(page);
-    await page.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration()).installing);
+    await waitForWorkerState(page, async () => !!(await navigator.serviceWorker.getRegistration()).installing);
     assert.match(await page.locator('footer small').textContent(), new RegExp(version.replaceAll('.', '\\.')));
     unblock();
     await waiting(page);
@@ -161,7 +170,7 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
     await site.stopServer();
     blocking = false;
     unblock();
-    await page.waitForFunction(async () => !(await navigator.serviceWorker.ready).installing);
+    await waitForWorkerState(page, async () => !(await navigator.serviceWorker.ready).installing);
     assert.equal(await page.evaluate(async () => !!(await navigator.serviceWorker.ready).waiting), false);
     await intact(page, origin);
     await site.resumeServer();
@@ -184,15 +193,16 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
       const {page, context} = await openApp(t, engines[name], device, undefined, site);
       await controlled(page);
       assert.equal(await page.locator('footer small').innerText(), 'VERSION ' + previousVersion + ' · RÉFÉRENCE PUBLIQUE');
-      assert.ok(await page.getByRole('button', {name:'Fiches terrain'}).isVisible());
-      assert.ok(await page.locator('.hero').isVisible());
       const origin = await startSearch(page);
+      const headers = page.locator('#results details[open] .grid span');
+      const previousHeaders = await headers.allInnerTexts();
       const witness = await outsideScope(context, site.url);
       release = first;
       const arriving = await context.newPage();
       await arriving.goto(site.url);
       await waiting(arriving);
       await intact(page, origin);
+      assert.deepEqual(await headers.allInnerTexts(), previousHeaders);
       await arriving.close();
       await page.close();
       await activated(witness, site.url, version);
@@ -203,6 +213,10 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
       assert.equal(await reopened.locator('footer small').innerText(), 'VERSION ' + version + ' · RÉFÉRENCE PUBLIQUE');
       assert.deepEqual(await reopened.locator('header + main > nav:first-child button').allTextContents(), ['Bandes', 'Calculs', 'Boussole']);
       assert.equal(await reopened.locator('.hero, #field, #notes').count(), 0);
+      await reopened.locator('#search').fill('n29');
+      await reopened.locator('#results summary').click();
+      assert.deepEqual(await reopened.locator('#results .grid span').allInnerTexts(), ['TX (DL)', 'RX (UL)']);
+      assert.deepEqual(await reopened.locator('#results .grid b').allInnerTexts(), ['717 à 728 MHz', 'Aucun RX tour']);
       await reopened.getByRole('button', {name:'Boussole'}).click();
       await reopened.getByRole('button', {name:'Mode manuel'}).click();
       await reopened.locator('#manual-heading').fill('120');

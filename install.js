@@ -35,6 +35,7 @@
     const installed = isInstalledHere();
     const moveFocus = installed && (document.activeElement === button || help.contains(document.activeElement));
     button.hidden = installed;
+    status.classList.toggle('badge', installed);
     if (installed) {
       pendingPrompt = null;
       closeHelp();

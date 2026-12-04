@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0a1520">
   <meta name="description" content="Référence terrain indépendante sur les bandes LTE et 5G NR, les fréquences et les mesures RF.">
-  <link rel="manifest" href="./manifest.webmanifest?v=1.2.1">
-  <link rel="icon" href="./icon-192.png?v=1.2.1">
-  <link rel="apple-touch-icon" href="./icon-192.png?v=1.2.1">
-  <link rel="stylesheet" href="./styles.css?v=1.2.1" integrity="sha256-TyJvZUwN/2+WsaNQX0xFbExYE0UcN42lCFKYcTCIGTE=">
-  <script src="./install.js?v=1.2.1" integrity="sha256-V8yk5NXDVB5sSqxQviA7jXSLJh5rmkf6RYdURfVpom8=" defer></script>
-  <script src="./data.js?v=1.2.1" integrity="sha256-bH8hh3sBipkvd1/stL5oUBvYG2NXNuxlvU1Vi1OJXYs=" defer></script>
-  <script src="./app.js?v=1.2.1" integrity="sha256-Q5eB89m+j4vcNzVsgwO1OXqDeY3HLj7RGYT6LJbti+w=" defer></script>
-  <script src="./compass.js?v=1.2.1" integrity="sha256-MtGDFql31ErAeX1uc65pLTCELTDBs2gNZ4z+3xFrZw8=" defer></script>
+  <link rel="manifest" href="./manifest.webmanifest?v=1.2.2">
+  <link rel="icon" href="./icon-192.png?v=1.2.2">
+  <link rel="apple-touch-icon" href="./icon-192.png?v=1.2.2">
+  <link rel="stylesheet" href="./styles.css?v=1.2.2" integrity="sha256-7pgFV3BShlPYevplL9yzmnochoG8dohNhJpDSEva0RA=">
+  <script src="./install.js?v=1.2.2" integrity="sha256-+7TDyFVnrCBPq+u77di2jc8LtXq0PcCCN1je/CVS+JQ=" defer></script>
+  <script src="./data.js?v=1.2.2" integrity="sha256-Ogr6WvgWRdlaVceMmwnqM0j/U9BIZlqTcQpfiwy8c0k=" defer></script>
+  <script src="./app.js?v=1.2.2" integrity="sha256-kl2XA8QIFaWhnGdtbvgGYJTq5DPUhUx5baveYv9oJyo=" defer></script>
+  <script src="./compass.js?v=1.2.2" integrity="sha256-MtGDFql31ErAeX1uc65pLTCELTDBs2gNZ4z+3xFrZw8=" defer></script>
   <title>Radio Terrain · LTE et 5G</title>
 </head>
 <body>
@@ -20,13 +20,13 @@
   <header>
     <div class="bar">
       <h1 class="brand"><span aria-hidden="true">◉</span> Radio Terrain</h1>
-      <span id="offline" class="status">Référence indépendante</span>
+      <span id="offline" class="status" role="status">Référence indépendante</span>
       <button type="button" id="install-button" aria-controls="install-help" aria-expanded="false" hidden>
         <span class="download-icon" aria-hidden="true">↓</span> Installer l’app
       </button>
+      <span id="install-status" role="status" tabindex="-1"></span>
     </div>
     <div class="install-info">
-      <p id="install-status" role="status" tabindex="-1"></p>
       <section id="install-help" aria-labelledby="install-title" hidden>
         <h2 id="install-title" tabindex="-1">Installer Radio Terrain</h2>
         <ol data-platform="ios" hidden>
@@ -60,8 +60,14 @@
         <button data-filter="all" aria-pressed="true">Toutes</button>
         <button data-filter="LTE" aria-pressed="false">LTE</button>
         <button data-filter="NR" aria-pressed="false">5G NR</button>
+        <button type="button" id="band-info-open" aria-label="À propos des bandes et de la recherche" aria-haspopup="dialog" aria-controls="band-info"><span aria-hidden="true">i</span></button>
       </div>
-      <p class="hint">La recherche en MHz inclut les bornes des 30 bandes sélectionnées. Une fréquence peut appartenir à plusieurs bandes. Le déploiement local dépend de l’opérateur.</p>
+      <dialog id="band-info" aria-labelledby="band-info-title" aria-describedby="band-directions band-search-hint">
+        <h2 id="band-info-title">À propos des bandes et de la recherche</h2>
+        <p id="band-directions">La radio de la tour émet vers le mobile en <strong>TX (DL)</strong> et reçoit le signal du mobile en <strong>RX (UL)</strong>.</p>
+        <p id="band-search-hint">La recherche en MHz inclut les bornes des 30 bandes sélectionnées. Une fréquence peut appartenir à plusieurs bandes. Le déploiement local dépend de l’opérateur.</p>
+        <form method="dialog"><button type="submit" autofocus>Fermer</button></form>
+      </dialog>
       <p id="count" class="eyebrow" aria-live="polite"></p>
       <div id="results"></div>
     </section>
@@ -113,8 +119,8 @@
         <a href="https://www.etsi.org/deliver/etsi_ts/138100_138199/13810101/18.15.00_60/ts_13810101v181500p.pdf#page=36">3GPP TS 38.101-1, tableau 5.2-1 (5G NR)</a> ·
         <a href="https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/spectrum-allocation/spectrum-auctions">Enchères du spectre, ISDE</a>
       </p>
-      <p>Outil indépendant, non affilié à Bell. Vérifie les documents autorisés et les procédures en vigueur avant une intervention. Aucune donnée de site ni collecte de données personnelles.</p>
-      <small>VERSION 1.2.1 · RÉFÉRENCE PUBLIQUE</small>
+      <p>Outil indépendant, sans affiliation à un opérateur de télécommunications. Vérifie les documents autorisés et les procédures en vigueur avant une intervention. Aucune donnée de site ni collecte de données personnelles.</p>
+      <small>VERSION 1.2.2 · RÉFÉRENCE PUBLIQUE</small>
     </footer>
   </main>
 </body>

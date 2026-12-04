@@ -2,16 +2,16 @@
 
 // Les métadonnées ci-dessous sont générées par npm run release:assets.
 const RELEASE = {
-  "version": "1.2.1",
-  "revision": "9b15470e8a597fdf053ccf44",
+  "version": "1.2.2",
+  "revision": "9502d5017b04edf92b67aa01",
   "files": {
-    "./index.html": "sha256-hgZTNpwDtYf/Wu0Q6uBt1Zs5QVDg63rneKphF07xmr0=",
-    "./styles.css": "sha256-TyJvZUwN/2+WsaNQX0xFbExYE0UcN42lCFKYcTCIGTE=",
-    "./install.js": "sha256-V8yk5NXDVB5sSqxQviA7jXSLJh5rmkf6RYdURfVpom8=",
-    "./data.js": "sha256-bH8hh3sBipkvd1/stL5oUBvYG2NXNuxlvU1Vi1OJXYs=",
-    "./app.js": "sha256-Q5eB89m+j4vcNzVsgwO1OXqDeY3HLj7RGYT6LJbti+w=",
+    "./index.html": "sha256-eLtosky/zp4bf16oQgWZwMutQZsg839NCoyifmQedik=",
+    "./styles.css": "sha256-7pgFV3BShlPYevplL9yzmnochoG8dohNhJpDSEva0RA=",
+    "./install.js": "sha256-+7TDyFVnrCBPq+u77di2jc8LtXq0PcCCN1je/CVS+JQ=",
+    "./data.js": "sha256-Ogr6WvgWRdlaVceMmwnqM0j/U9BIZlqTcQpfiwy8c0k=",
+    "./app.js": "sha256-kl2XA8QIFaWhnGdtbvgGYJTq5DPUhUx5baveYv9oJyo=",
     "./compass.js": "sha256-MtGDFql31ErAeX1uc65pLTCELTDBs2gNZ4z+3xFrZw8=",
-    "./manifest.webmanifest": "sha256-AEFuAQV6xuPVQw9L7z17sgJN3d7xI1h5WMa1jCb1h7k=",
+    "./manifest.webmanifest": "sha256-hCN5x86GofgyLe3vU0QN8YH5nBC5rHITt4G2wvU5QZM=",
     "./icon-192.png": "sha256-7lYCBZy1iqcbYDQaxDkXg+ZABuG43QBGC9HvCClG5Ns=",
     "./icon-512.png": "sha256-8bbB0m768B/E7pDWn6C68QUsQo9qWAH8NoVgjcPn9Sg="
   }
