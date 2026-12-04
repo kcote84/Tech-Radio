@@ -1,13 +1,14 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
 const { setTimeout: delay } = require('node:timers/promises');
 const { chromium, webkit } = require('playwright-core');
 const { startSite, openApp, android, iphone } = require('./site.cjs');
 const { buildRelease, readAsset } = require('../scripts/release.cjs');
 
 const version = require('../package.json').version;
-const next = '99.0.0'; // Version d’essai servie uniquement sur loopback.
+const next = version.replace(/\d+$/, patch => String(Number(patch) + 1)); // Version d’essai sur loopback.
 const first = buildRelease(version);
 const second = buildRelease(next, file => file === 'data.js'
   ? Buffer.from(readAsset(file).toString().replace('Bande C · 3500', 'Bande C · série B'))
@@ -22,6 +23,23 @@ after(async () => { await Promise.all(Object.values(engines).map(browser => brow
 async function controlled(page) {
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
 }
+function installedDisplay() {
+  if (/iPhone/.test(navigator.userAgent)) {
+    Object.defineProperty(navigator, 'standalone', {value: true});
+  } else {
+    const native = window.matchMedia.bind(window);
+    window.matchMedia = query => native(query === '(display-mode: standalone)' ? 'all' : query);
+  }
+}
+function watchNavigations(page) {
+  let count = 0;
+  page.on('framenavigated', frame => { if (frame === page.mainFrame()) count++; });
+  return () => count;
+}
+async function visibleVersion(page, number) {
+  await page.waitForFunction(text => document.readyState === 'complete' && document.querySelector('footer small')?.textContent === text,
+    'VERSION ' + number + ' · RÉFÉRENCE PUBLIQUE');
+}
 async function waitForWorkerState(page, predicate, argument) {
   // getRegistration() et caches.keys() sont asynchrones. Attendre leur résultat à chaque essai.
   const deadline = Date.now() + 15000;
@@ -30,21 +48,31 @@ async function waitForWorkerState(page, predicate, argument) {
     await delay(50);
   }
 }
-async function waiting(page) {
-  await waitForWorkerState(page, async () => (await navigator.serviceWorker.getRegistration())?.waiting?.state === 'installed');
-}
-async function outsideScope(context, url) {
-  const page = await context.newPage();
-  await page.goto(new URL('../temoin', url).href);
-  return page;
-}
-async function activated(witness, url, expected) {
-  await waitForWorkerState(witness, async ({url, expected}) => {
+async function activated(page, url, expected, files) {
+  await waitForWorkerState(page, async ({url, expected, count}) => {
     const reg = await navigator.serviceWorker.getRegistration(url);
-    const names = (await caches.keys()).filter(key => key.startsWith('radio-terrain:' + url + ':'));
-    return reg?.active?.state === 'activated' && !reg.waiting && names.length === 1
-      && names[0].startsWith('radio-terrain:' + url + ':' + expected + ':');
-  }, { url, expected });
+    const name = (await caches.keys()).find(key => key.startsWith('radio-terrain:' + url + ':' + expected + ':'));
+    return reg?.active?.state === 'activated' && !reg.waiting && !reg.installing && name &&
+      (await (await caches.open(name)).keys()).length === count;
+  }, {url, expected, count: files.size - 1});
+  const digests = await page.evaluate(async ({url, expected}) => {
+    const name = (await caches.keys()).find(key => key.startsWith('radio-terrain:' + url + ':' + expected + ':'));
+    const cache = await caches.open(name);
+    const contents = {};
+    for (const request of await cache.keys()) {
+      const bytes = await (await cache.match(request)).arrayBuffer();
+      const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+      contents[request.url] = btoa(String.fromCharCode(...digest));
+    }
+    return contents;
+  }, {url, expected});
+  const expectedDigests = {};
+  for (const [file, bytes] of files) {
+    if (file === 'sw.js') continue;
+    const path = file === 'index.html' ? file : file + '?v=' + expected;
+    expectedDigests[new URL(path, url).href] = createHash('sha256').update(bytes).digest('base64');
+  }
+  assert.deepEqual(digests, expectedDigests);
 }
 async function startSearch(page) {
   await page.getByLabel('Trouver une bande ou une fréquence').fill('3550');
@@ -53,10 +81,24 @@ async function startSearch(page) {
   return page.evaluate(() => performance.timeOrigin);
 }
 async function intact(page, origin) {
-  assert.equal(await page.evaluate(() => performance.timeOrigin), origin);
+  if (origin !== undefined) assert.equal(await page.evaluate(() => performance.timeOrigin), origin);
   assert.equal(await page.locator('#search').inputValue(), '3550');
   assert.equal(await page.locator('#count').textContent(), '3 bandes');
   assert.equal(await page.locator('#results details[open] .band').textContent(), 'n78');
+}
+async function repeatNotifications(page) {
+  await page.evaluate(() => new Promise(resolve => {
+    const workers = navigator.serviceWorker;
+    let replies = 0;
+    function acknowledged(event) {
+      if (event.source !== workers.controller || event.data?.type !== 'radio-terrain:version') return;
+      if (++replies < 3) return;
+      workers.removeEventListener('message', acknowledged);
+      resolve();
+    }
+    workers.addEventListener('message', acknowledged);
+    for (let i = 0; i < 3; i++) workers.controller.postMessage('radio-terrain:get-version');
+  }));
 }
 async function offline(context, page) {
   // Le port HTTP est fermé. WebKit sous Windows bloque aussi le SW si l’émulation offline est forcée.
@@ -65,7 +107,27 @@ async function offline(context, page) {
 }
 
 for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
-  test(name + ' : ouverture avec téléchargement lent, bascule complète et redémarrage hors ligne', {timeout: 40000}, async t => {
+  test(name + ' : première installation sans rechargement ni perte de recherche', {timeout: 40000}, async t => {
+    let unblock;
+    const gate = new Promise(resolve => { unblock = resolve; });
+    t.after(unblock);
+    const site = await startSite(t, async file => {
+      if (file === 'icon-512.png') await gate;
+      return first.get(file);
+    });
+    const {page} = await openApp(t, engines[name], device, installedDisplay, site);
+    const navigations = watchNavigations(page);
+    const origin = await startSearch(page);
+    assert.equal(await page.evaluate(() => !!navigator.serviceWorker.controller), false);
+    unblock();
+    await controlled(page);
+    await activated(page, site.url, version, first);
+    await repeatNotifications(page);
+    await intact(page, origin);
+    assert.equal(navigations(), 0);
+  });
+
+  test(name + ' : ouverture installée, cache complet puis un seul rechargement par fenêtre', {timeout: 50000}, async t => {
     let release = first, unblock, started;
     const gate = new Promise(resolve => { unblock = resolve; });
     const downloading = new Promise(resolve => { started = resolve; });
@@ -79,30 +141,66 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
       }
       return release.get(file);
     });
-    const {page, context} = await openApp(t, engines[name], device, undefined, site);
-    await controlled(page);
-    const witness = await outsideScope(context, site.url);
+    const {page:initial, context} = await openApp(t, engines[name], device, installedDisplay, site);
+    await controlled(initial);
+    // Une autre fenêtre garde sa propre recherche et sa position dans la liste.
+    await initial.locator('#search').fill('B');
+    await initial.locator('#search').blur();
+    await initial.evaluate(() => window.scrollTo(0, 240));
+    assert.equal(await initial.evaluate(() => window.scrollY), 240);
+    const otherNavigations = watchNavigations(initial);
     release = second;
-    await page.reload();
+    const page = await context.newPage();
+    const navigations = watchNavigations(page);
+    await page.goto(site.url);
     await downloading;
+    await visibleVersion(page, version);
+    assert.equal(await page.locator('#install-status').innerText(), 'Installée');
     const origin = await startSearch(page);
+    await page.getByRole('button', {name:'Boussole'}).click();
+    await page.getByRole('button', {name:'Mode manuel'}).click();
+    await page.locator('#manual-heading').fill('359');
+    await page.locator('#target-heading').fill('0');
+    await page.getByRole('button', {name:'Calculs'}).click();
+    await page.locator('#second').fill('-90');
+    await page.locator('#first').fill('-85,5');
+    await page.locator('#first').evaluate(input => input.setSelectionRange(1, 3));
     await waitForWorkerState(page, async () => !!(await navigator.serviceWorker.getRegistration()).installing);
-    assert.match(await page.locator('footer small').textContent(), new RegExp(version.replaceAll('.', '\\.')));
-    unblock();
-    await waiting(page);
-    assert.ok(delayed > 0);
     await intact(page, origin);
-    assert.match(await page.locator('#results details[open] summary').innerText(), /Bande C · 3500/);
-    await page.close();
-    await activated(witness, site.url, next);
+    assert.equal(navigations(), 1);
+    assert.equal(await initial.evaluate(() => window.scrollY), 240);
+    unblock();
+    await visibleVersion(page, next);
+    await visibleVersion(initial, next);
+    await activated(page, site.url, next, second);
+    await repeatNotifications(page);
+    assert.ok(delayed > 0);
+    assert.equal(navigations(), 2);
+    assert.equal(otherNavigations(), 1);
+    assert.equal(await initial.locator('#search').inputValue(), 'B');
+    assert.equal(await initial.evaluate(() => window.scrollY), 240);
+    assert.notEqual(await page.evaluate(() => performance.timeOrigin), origin);
+    assert.equal(await page.evaluate(() => performance.getEntriesByType('navigation')[0].type), 'reload');
+    await intact(page);
+    assert.match(await page.locator('#results details[open] summary').textContent(), /série B/);
+    assert.ok(await page.locator('#tools').isVisible());
+    assert.equal(await page.locator('#first').inputValue(), '-85,5');
+    assert.equal(await page.locator('#second').inputValue(), '-90');
+    assert.match(await page.locator('#delta').innerText(), /-4,5 dB/);
+    assert.deepEqual(await page.evaluate(() => [document.activeElement.id, document.activeElement.selectionStart, document.activeElement.selectionEnd]), ['first', 1, 3]);
+    await page.getByRole('button', {name:'Boussole'}).click();
+    assert.equal(await page.locator('#compass-reading').innerText(), '359° · N');
+    assert.equal(await page.locator('#target-heading').inputValue(), '0');
+    assert.equal(await page.locator('#compass-delta').innerText(), '1° à droite');
+    assert.equal(await page.evaluate(() => sessionStorage.length), 0);
     await site.stopServer();
-    await offline(context, witness);
+    await offline(context, page);
     const reopened = await context.newPage();
     assert.ok((await reopened.goto(site.url)).fromServiceWorker());
-    assert.match(await reopened.locator('footer small').innerText(), /99\.0\.0/);
+    await visibleVersion(reopened, next);
     await reopened.locator('#search').fill('n78');
     assert.match(await reopened.locator('#results').innerText(), /série B/);
-    assert.ok(await reopened.getByRole('button', {name:'Installer l’app'}).isVisible());
+    assert.equal(await reopened.locator('#install-status').innerText(), 'Installée');
   });
 
   test(name + ' : reprise visible, fichier HTTP 200 périmé rejeté, échec hors ligne et nouvelle tentative', {timeout: 40000}, async t => {
@@ -111,9 +209,10 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
       if (corrupt && file === 'data.js' && url.searchParams.get('v') === next) return first.get(file);
       return release.get(file);
     });
-    const {page, context} = await openApp(t, engines[name], device, undefined, site);
+    const {page, context} = await openApp(t, engines[name], device, installedDisplay, site);
     await controlled(page);
     const origin = await startSearch(page);
+    const navigations = watchNavigations(page);
     await page.evaluate(async () => {
       const reg = await navigator.serviceWorker.ready;
       window.failedInstalls = 0;
@@ -140,12 +239,16 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
     await offlineTab.locator('#search').fill('n78');
     assert.match(await offlineTab.locator('#results').innerText(), /Bande C · 3500/);
     await offlineTab.close();
+    await page.getByRole('button', {name:'À propos des bandes et de la recherche'}).click();
     corrupt = false;
     if (name === 'WebKit') await context.setOffline(true);
     await site.resumeServer();
     await context.setOffline(false);
-    await waiting(page);
-    await intact(page, origin);
+    await visibleVersion(page, next);
+    await activated(page, site.url, next, second);
+    await intact(page);
+    assert.ok(await page.getByRole('dialog').isVisible());
+    assert.equal(navigations(), 1);
   });
 
   test(name + ' : coupure pendant le téléchargement et reprise automatique de la même version', {timeout: 40000}, async t => {
@@ -160,9 +263,10 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
       }
       return release.get(file);
     });
-    const {page, context} = await openApp(t, engines[name], device, undefined, site);
+    const {page, context} = await openApp(t, engines[name], device, installedDisplay, site);
     await controlled(page);
     const origin = await startSearch(page);
+    const navigations = watchNavigations(page);
     release = second;
     await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true})));
     await requested;
@@ -175,52 +279,143 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
     await intact(page, origin);
     await site.resumeServer();
     await context.setOffline(false);
-    await waiting(page);
+    await visibleVersion(page, next);
+    await activated(page, site.url, next, second);
+    await intact(page);
+    assert.equal(navigations(), 1);
+  });
+
+  test(name + ' : un onglet ordinaire garde sa recherche après activation', {timeout: 40000}, async t => {
+    let release = first;
+    const site = await startSite(t, file => release.get(file));
+    const {page, context} = await openApp(t, engines[name], device, undefined, site);
+    await controlled(page);
+    const origin = await startSearch(page);
+    const navigations = watchNavigations(page);
+    release = second;
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await activated(page, site.url, next, second);
+    await repeatNotifications(page);
+    await visibleVersion(page, version);
     await intact(page, origin);
+    assert.equal(navigations(), 0);
+    const evicted = await page.evaluate(async v => {
+      const name = (await caches.keys()).find(key => key.startsWith('radio-terrain:' + location.href + ':' + v + ':'));
+      const url = new URL('data.js?v=' + v, location.href);
+      const removed = await (await caches.open(name)).delete(url);
+      const response = await fetch(url, {cache:'no-store'});
+      return {removed, status:response.status, body:await response.text()};
+    }, version);
+    assert.deepEqual(evicted, {removed:true, status:503, body:''});
+    const other = await context.newPage();
+    await other.goto(site.url);
+    await visibleVersion(other, next);
+  });
+
+  test(name + ' : saisie protégée si le stockage de session est indisponible', {timeout: 40000}, async t => {
+    let release = first;
+    const site = await startSite(t, file => release.get(file));
+    const {page} = await openApp(t, engines[name], device, installedDisplay, site);
+    await controlled(page);
+    const origin = await startSearch(page);
+    const navigations = watchNavigations(page);
+    await page.evaluate(() => {
+      const original = Storage.prototype.setItem;
+      Storage.prototype.setItem = () => { throw new DOMException('Stockage indisponible', 'QuotaExceededError'); };
+      window.restoreStorage = () => { Storage.prototype.setItem = original; };
+    });
+    release = second;
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    await activated(page, site.url, next, second);
+    await repeatNotifications(page);
+    await intact(page, origin);
+    assert.equal(navigations(), 0);
+    await page.evaluate(() => { window.restoreStorage(); document.dispatchEvent(new Event('visibilitychange')); });
+    await visibleVersion(page, next);
+    await intact(page);
+    assert.equal(navigations(), 1);
+  });
+
+  test(name + ' : protection contre une annonce de version discordante répétée', {timeout: 40000}, async t => {
+    let release = first;
+    const site = await startSite(t, file => release.get(file));
+    const {page} = await openApp(t, engines[name], device, installedDisplay, site);
+    await controlled(page);
+    await startSearch(page);
+    const navigations = watchNavigations(page);
+    // Défaillance simulée uniquement ici : le worker d’essai annonce une autre
+    // version que celle qu’il sert. Le cache et les navigations restent réels.
+    release = new Map(second);
+    const worker = second.get('sw.js').toString().replace('version: RELEASE.version}', "version: '99.9.9'}");
+    assert.notEqual(worker, second.get('sw.js').toString());
+    release.set('sw.js', Buffer.from(worker));
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    await visibleVersion(page, next);
+    await repeatNotifications(page);
+    await intact(page);
+    assert.equal(navigations(), 1);
+    const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem('radio-terrain:update:' + new URL('./', document.baseURI).href)));
+    assert.deepEqual(saved, {to:'99.9.9'});
   });
 
   if (process.env.RADIO_TERRAIN_PREVIOUS) {
-    test(name + ' : migration de la version publique précédente vers ' + version, {timeout: 40000}, async t => {
+    test(name + ' : vraie 1.2.2, première réouverture, puis mise à jour dans la même fenêtre', {timeout: 60000}, async t => {
       const ref = process.env.RADIO_TERRAIN_PREVIOUS;
       const previousVersion = JSON.parse(execFileSync('git', ['show', ref + ':package.json'])).version;
+      assert.equal(previousVersion, '1.2.2');
       const tracked = new Set(execFileSync('git', ['ls-tree', '--name-only', ref], {encoding:'utf8'}).trimEnd().split(/\r?\n/));
       const old = new Map();
       for (const file of first.keys()) {
         if (tracked.has(file)) old.set(file, execFileSync('git', ['show', ref + ':' + file]));
       }
-      let release = old;
-      const site = await startSite(t, file => release.get(file));
-      const {page, context} = await openApp(t, engines[name], device, undefined, site);
+      let release = old, unblock;
+      const gate = new Promise(resolve => { unblock = resolve; });
+      t.after(unblock);
+      const site = await startSite(t, async file => {
+        if (release === first && file === 'updates.js') await gate;
+        return release.get(file);
+      });
+      const {page, context} = await openApp(t, engines[name], device, installedDisplay, site);
       await controlled(page);
-      assert.equal(await page.locator('footer small').innerText(), 'VERSION ' + previousVersion + ' · RÉFÉRENCE PUBLIQUE');
+      await visibleVersion(page, previousVersion);
+      await activated(page, site.url, previousVersion, old);
       const origin = await startSearch(page);
-      const headers = page.locator('#results details[open] .grid span');
-      const previousHeaders = await headers.allInnerTexts();
-      const witness = await outsideScope(context, site.url);
+      const oldNavigations = watchNavigations(page);
       release = first;
       const arriving = await context.newPage();
+      const openingNavigations = watchNavigations(arriving);
       await arriving.goto(site.url);
-      await waiting(arriving);
+      await visibleVersion(arriving, previousVersion);
+      const openingOrigin = await startSearch(arriving);
+      unblock();
+      await activated(arriving, site.url, version, first);
+      await repeatNotifications(arriving);
       await intact(page, origin);
-      assert.deepEqual(await headers.allInnerTexts(), previousHeaders);
-      await arriving.close();
-      await page.close();
-      await activated(witness, site.url, version);
+      await intact(arriving, openingOrigin);
+      await visibleVersion(arriving, previousVersion);
+      assert.equal(oldNavigations(), 0);
+      assert.equal(openingNavigations(), 1);
       await site.stopServer();
-      await offline(context, witness);
+      await offline(context, arriving);
+      assert.equal(await arriving.evaluate(async v => (await fetch('./app.js?v=' + v)).text(), previousVersion), old.get('app.js').toString());
+      await arriving.close();
       const reopened = await context.newPage();
+      const navigations = watchNavigations(reopened);
       assert.ok((await reopened.goto(site.url)).fromServiceWorker());
-      assert.equal(await reopened.locator('footer small').innerText(), 'VERSION ' + version + ' · RÉFÉRENCE PUBLIQUE');
-      assert.deepEqual(await reopened.locator('header + main > nav:first-child button').allTextContents(), ['Bandes', 'Calculs', 'Boussole']);
-      assert.equal(await reopened.locator('.hero, #field, #notes').count(), 0);
-      await reopened.locator('#search').fill('n29');
-      await reopened.locator('#results summary').click();
-      assert.deepEqual(await reopened.locator('#results .grid span').allInnerTexts(), ['TX (DL)', 'RX (UL)']);
-      assert.deepEqual(await reopened.locator('#results .grid b').allInnerTexts(), ['717 à 728 MHz', 'Aucun RX tour']);
-      await reopened.getByRole('button', {name:'Boussole'}).click();
-      await reopened.getByRole('button', {name:'Mode manuel'}).click();
-      await reopened.locator('#manual-heading').fill('120');
-      assert.equal(await reopened.locator('#compass-reading').textContent(), '120° · SE');
+      await visibleVersion(reopened, version);
+      assert.equal(await reopened.locator('#install-status').innerText(), 'Installée');
+      await startSearch(reopened);
+      release = second;
+      if (name === 'WebKit') await context.setOffline(true);
+      await site.resumeServer();
+      await context.setOffline(false);
+      await visibleVersion(reopened, next);
+      await activated(reopened, site.url, next, second);
+      await repeatNotifications(reopened);
+      await intact(reopened);
+      assert.equal(navigations(), 2);
+      assert.deepEqual(await reopened.evaluate(async () => (await caches.keys())
+        .filter(k => k.startsWith('radio-terrain:' + location.href + ':')).map(k => k.split(':').at(-2))), [version, next]);
     });
   }
 }

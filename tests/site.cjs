@@ -7,7 +7,7 @@ const scope = '/Tech-Radio/';
 const mime = {
   'index.html': 'text/html; charset=utf-8',
   'styles.css': 'text/css', 'install.js': 'text/javascript', 'app.js': 'text/javascript',
-  'data.js': 'text/javascript', 'compass.js': 'text/javascript', 'sw.js': 'text/javascript',
+  'data.js': 'text/javascript', 'compass.js': 'text/javascript', 'updates.js': 'text/javascript', 'sw.js': 'text/javascript',
   'manifest.webmanifest': 'application/manifest+json', 'icon-192.png': 'image/png', 'icon-512.png': 'image/png'
 };
 const android = { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } };

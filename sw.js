@@ -2,16 +2,17 @@
 
 // Les métadonnées ci-dessous sont générées par npm run release:assets.
 const RELEASE = {
-  "version": "1.2.2",
-  "revision": "9502d5017b04edf92b67aa01",
+  "version": "1.2.3",
+  "revision": "b23a04dfc1fffd88538ea259",
   "files": {
-    "./index.html": "sha256-eLtosky/zp4bf16oQgWZwMutQZsg839NCoyifmQedik=",
+    "./index.html": "sha256-mj64knc3xu8xwg4ZRyQI4WIvJf0R9ZlZxVO+0xRq+9Y=",
     "./styles.css": "sha256-7pgFV3BShlPYevplL9yzmnochoG8dohNhJpDSEva0RA=",
     "./install.js": "sha256-+7TDyFVnrCBPq+u77di2jc8LtXq0PcCCN1je/CVS+JQ=",
     "./data.js": "sha256-Ogr6WvgWRdlaVceMmwnqM0j/U9BIZlqTcQpfiwy8c0k=",
-    "./app.js": "sha256-kl2XA8QIFaWhnGdtbvgGYJTq5DPUhUx5baveYv9oJyo=",
+    "./app.js": "sha256-28k0oN3D6H+qAPzHqJhCUiPD90iPZ35kVj+rLsCwEHc=",
     "./compass.js": "sha256-MtGDFql31ErAeX1uc65pLTCELTDBs2gNZ4z+3xFrZw8=",
-    "./manifest.webmanifest": "sha256-hCN5x86GofgyLe3vU0QN8YH5nBC5rHITt4G2wvU5QZM=",
+    "./updates.js": "sha256-BskpnTCgSsTHRTJzVOY2MbrPJzYKSU9C4QfIHtqcZOc=",
+    "./manifest.webmanifest": "sha256-OITU3cPE839UNLGSFbyJffm4lQRtTZ3UbXGehliZ6qs=",
     "./icon-192.png": "sha256-7lYCBZy1iqcbYDQaxDkXg+ZABuG43QBGC9HvCClG5Ns=",
     "./icon-512.png": "sha256-8bbB0m768B/E7pDWn6C68QUsQo9qWAH8NoVgjcPn9Sg="
   }
@@ -41,15 +42,23 @@ async function installRelease() {
     if (!existed) await caches.delete(cacheName);
     throw error;
   }
+  await self.skipWaiting();
 }
 
 self.addEventListener('install', event => event.waitUntil(installRelease()));
 self.addEventListener('activate', event => event.waitUntil((async () => {
-  const names = await caches.keys();
-  await Promise.all(names.filter(name => name.startsWith(prefix) && name !== cacheName)
-    .map(name => caches.delete(name)));
+  // Un document déjà ouvert peut encore demander un fichier de la génération précédente.
+  const releases = (await caches.keys()).filter(name => name.startsWith(prefix));
+  const expired = releases.slice(0, Math.max(0, releases.indexOf(cacheName) - 1));
+  await Promise.all(expired.map(name => caches.delete(name)));
   await self.clients.claim();
 })()));
+
+self.addEventListener('message', event => {
+  if (event.data === 'radio-terrain:get-version') {
+    event.source?.postMessage({type: 'radio-terrain:version', version: RELEASE.version});
+  }
+});
 
 async function fromRelease(url) {
   const cache = await caches.open(cacheName);
@@ -62,6 +71,21 @@ async function fromRelease(url) {
   return response;
 }
 
+async function previousAsset(request, version) {
+  const releases = (await caches.keys()).filter(name => name.startsWith(prefix));
+  const previous = releases[releases.indexOf(cacheName) - 1];
+  if (previous?.startsWith(prefix + version + ':')) {
+    const cached = await caches.match(request, {cacheName: previous});
+    if (cached) return cached;
+  }
+  // Pages sert un même fichier pour toutes les valeurs de ?v. Ses nouveaux octets
+  // ne peuvent pas remplacer une ancienne ressource de l’app évincée du cache.
+  const current = new URL(request.url);
+  current.searchParams.set('v', RELEASE.version);
+  if (integrityByURL.has(current.href)) return new Response(null, {status: 503, headers: {'Cache-Control': 'no-store'}});
+  return fetch(request);
+}
+
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
@@ -71,5 +95,7 @@ self.addEventListener('fetch', event => {
     if (url.href === scope || url.href === shell) event.respondWith(fromRelease(shell));
   } else if (integrityByURL.has(url.href)) {
     event.respondWith(fromRelease(url.href));
+  } else if (url.href.startsWith(scope) && url.searchParams.has('v')) {
+    event.respondWith(previousAsset(event.request, url.searchParams.get('v')));
   }
 });

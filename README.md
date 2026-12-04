@@ -20,7 +20,13 @@ Ouvre l’app une première fois en ligne et attends **Prêt hors ligne** dans l
 
 À l’ouverture, au retour au premier plan, à la restauration d’une page par le navigateur et à la reconnexion, l’app vérifie le service worker en arrière-plan avec `updateViaCache: 'none'`. Tu peux continuer à utiliser la recherche, les filtres et la boussole pendant le téléchargement.
 
-Le navigateur prépare un cache distinct pour la nouvelle version. Chaque fichier doit arriver au complet et correspondre à son empreinte SHA-256. Si le réseau coupe ou qu’un serveur renvoie un fichier périmé, la version active continue de fonctionner. Le prochain contrôle réessaie. Une fois la mise à jour prête, elle prend effet après fermeture de la dernière fenêtre ou du dernier onglet utilisant l’ancienne version. Le rechargement forcé d’une recherche en cours est ainsi évité. [Cycle de vie du service worker](https://web.dev/articles/service-worker-lifecycle)
+À partir de la **1.2.3**, l’app installée affiche la nouvelle version dans la même ouverture. Le navigateur télécharge l’ensemble des ressources dans un cache distinct et vérifie chaque empreinte SHA-256. Une fois ce cache complet, le nouveau service worker prend le contrôle. La fenêtre installée compare sa version à celle du worker et se rafraîchit une fois si elles diffèrent. La première installation conserve la page affichée. [Cycle de vie du service worker](https://web.dev/articles/service-worker-lifecycle)
+
+Pour ce rafraîchissement, chaque fenêtre garde sa recherche, son filtre, les bandes dépliées, l’onglet actif, les deux lectures en dBm et les réglages manuels de boussole dans son stockage de session local. L’app restaure ces données puis les retire du stockage. Pour reprendre un cap en direct après le rafraîchissement, touche **Activer**. Si le navigateur bloque la sauvegarde, la saisie reste à l’écran. Un onglet ordinaire conserve également sa page jusqu’à sa prochaine navigation.
+
+**Transition depuis la 1.2.2.** Si cette version est déjà à l’écran quand la 1.2.3 arrive, la recherche en cours reste intacte. Une actualisation ou une réouverture affiche la 1.2.3, même hors ligne si le téléchargement est terminé. Cette étape est propre à la page 1.2.2 déjà distribuée. Les mises à jour suivantes s’appliquent automatiquement dans la fenêtre installée.
+
+Une coupure ou une empreinte incorrecte laisse la version active utilisable hors ligne. L’app réessaie à la reconnexion, à la reprise ou à l’ouverture suivante. Le cache de la génération précédente reste disponible pour ses ressources versionnées encore demandées par une fenêtre ouverte.
 
 ## Boussole
 
@@ -56,13 +62,18 @@ npx playwright-core install chromium webkit
 npm test
 ```
 
-La suite ouvre l’app sous `/Tech-Radio/` dans Chromium et WebKit à 390 px. Elle vérifie aussi le bouton Installer, n78 et 3550 MHz. Les tests de mise à jour servent deux versions sur la même origine avec de vrais service workers. Ils retardent un fichier, renvoient une ancienne ressource avec HTTP 200, interrompent un téléchargement et arrêtent le serveur pour vérifier le redémarrage hors ligne. Les tests de boussole simulent les permissions et les mesures des capteurs. Le cadran, les commandes et le stockage hors ligne s’exécutent dans les navigateurs du PC.
+La suite ouvre l’app sous `/Tech-Radio/` dans Chromium et WebKit à 390 px. Elle vérifie aussi le bouton Installer, n78 et 3550 MHz. Les tests de mise à jour servent plusieurs versions sur la même origine avec de vrais service workers. Ils retardent un fichier, renvoient une ancienne ressource avec HTTP 200, interrompent un téléchargement et arrêtent le serveur pour vérifier le redémarrage hors ligne. Les tests de boussole simulent les permissions et les mesures des capteurs. Le cadran, les commandes et le stockage hors ligne s’exécutent dans les navigateurs du PC.
 
-Pour tester le passage de 1.2.1 à 1.2.2, définir la variable d’environnement `RADIO_TERRAIN_PREVIOUS` sur `4a4dc4e` (version publique 1.2.1), puis exécuter `npm test`. Les tests lisent cette version dans Git et la servent en mémoire.
+Pour inclure le passage de la vraie 1.2.2 à la 1.2.3, définir la variable d’environnement `RADIO_TERRAIN_PREVIOUS` sur `9fbc729` (version publique 1.2.2) ou `d539e09` (même arbre local). Les tests servent les octets de cette version depuis Git, puis la 1.2.3, puis une version d’essai sur la même origine. Ils comptent les navigations dans Chromium et WebKit et vérifient les ressources en cache et les saisies restaurées. Les signaux de mode installé mobile sont simulés sur le PC.
+
+```powershell
+$env:RADIO_TERRAIN_PREVIOUS = '9fbc729'
+node --test --test-concurrency=1 radio.test.cjs tests/mobile.browser.cjs tests/updates.browser.cjs tests/compass.browser.cjs
+```
 
 ### Préparer les ressources d’une version
 
-1. Incrémenter la version dans `package.json` et le fichier de verrouillage, par exemple avec `npm version minor --no-git-tag-version`. Pour un nouveau fichier nécessaire hors ligne, compléter la liste dans `scripts/release.cjs`.
+1. Donner à chaque livraison un nouveau numéro dans `package.json` et le fichier de verrouillage, par exemple avec `npm version patch --no-git-tag-version`. La page et le service worker utilisent ce numéro pour décider du rafraîchissement. Pour un nouveau fichier nécessaire hors ligne, compléter la liste dans `scripts/release.cjs`.
 2. Exécuter `npm run release:assets`. Cette commande inscrit la version dans les URL de ressources et le pied de page, ajoute les empreintes des scripts et du CSS dans le HTML, puis génère la liste des empreintes dans `sw.js`. Le cache est identifié par le périmètre de l’app, sa version et l’empreinte du lot. Le manifeste conserve son identifiant et son URL de démarrage.
 3. Exécuter `npm test` et commiter les ressources et les métadonnées générées ensemble. Le test d’intégrité signale tout fichier qui doit être régénéré. Les fins de ligne des ressources texte sont fixées à LF pour que les octets testés sous Windows correspondent aux octets publiés par Pages.
 
