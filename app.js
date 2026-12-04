@@ -53,6 +53,7 @@ function render(){
 }
 for(const btn of document.querySelectorAll('[data-filter]'))btn.addEventListener('click',()=>{filter=btn.dataset.filter;document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(btn===b)));render()});
 const menu = by('nav-items'), back = by('nav-back'), forward = by('nav-forward');
+const menuButtons = menu.querySelectorAll('button');
 for (const tab of menu.querySelectorAll('[data-tab]')) {
   tab.addEventListener('click', () => {
     for (const item of menu.querySelectorAll('[data-tab]')) {
@@ -66,8 +67,8 @@ function showMenuEdges() {
   const focused = document.activeElement;
   back.hidden = menu.scrollLeft <= 1;
   forward.hidden = menu.scrollWidth - menu.clientWidth - menu.scrollLeft <= 1;
-  if (focused === back && back.hidden) menu.querySelector('button').focus({preventScroll: true});
-  if (focused === forward && forward.hidden) by('glossary-open').focus({preventScroll: true});
+  if (focused === back && back.hidden) menuButtons[0].focus({preventScroll: true});
+  if (focused === forward && forward.hidden) menuButtons[menuButtons.length - 1].focus({preventScroll: true});
 }
 function scrollMenu(direction) {
   const distance = menu.clientWidth - back.offsetWidth - forward.offsetWidth;

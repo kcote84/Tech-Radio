@@ -71,6 +71,14 @@ function setupSignalGuide() {
   const by = id => document.getElementById(id);
   const dialog = by('signal-guide'), picker = by('signal-family'), code = by('signal-code');
   const openButton = by('signal-open'), sources = by('signal-sources');
+  const genericScopes = new Set(['galaxy', 'android', 'xiaomi', 'unknown']);
+  // Ces fiches mêlent une réserve de compatibilité au repli. Garder le repli du catalogue.
+  const compatibilityNotices = {
+    iphone: 'Les rubriques et la présence du RSRP varient avec iOS, le modem et l’opérateur.',
+    pixel: 'Ce menu AOSP dépend du modèle, de la version d’Android, de l’opérateur et du composeur. Google ne garantit pas son accès sur chaque Pixel.',
+    motorola: 'Sur un autre modèle moto, le chemin peut différer.',
+    xiaomi: 'Le fabricant ou l’opérateur peut désactiver ce menu.'
+  };
   const firstChoices = ['iphone', 'galaxy', 'pixel', 'motorola', 'android', 'unknown'];
   const names = Object.keys(signalGuides).filter(id => !firstChoices.includes(id))
     .sort((a, b) => signalGuides[a].name.localeCompare(signalGuides[b].name, 'fr-CA'));
@@ -97,7 +105,9 @@ function setupSignalGuide() {
     else context = 'Le navigateur ne précise pas le téléphone. Choisis sa famille ou « Modèle inconnu ».';
     by('signal-device').textContent = context;
     by('signal-method').textContent = guide.title;
-    by('signal-scope').textContent = guide.scope;
+    const scope = by('signal-scope');
+    scope.hidden = genericScopes.has(selected || 'unknown');
+    scope.textContent = scope.hidden ? '' : guide.scope;
     by('signal-steps').replaceChildren(...guide.steps.map(step => {
       const li = document.createElement('li');
       li.textContent = step;
@@ -110,7 +120,8 @@ function setupSignalGuide() {
     by('signal-code-help').textContent = guide.codeHelp || '';
     by('signal-code-help').hidden = !guide.codeHelp;
     by('signal-copy-status').textContent = '';
-    by('signal-limit').textContent = guide.limit;
+    const notice = compatibilityNotices[selected];
+    by('signal-limit').textContent = notice ? guide.limit.replace(notice + ' ', '') : guide.limit;
     const extra = by('signal-extra');
     extra.replaceChildren();
     if (guide.bandCode) {

@@ -158,7 +158,7 @@ for (const [engine, phone] of [['Chromium', android], ['WebKit', iphone]]) {
       const {page, context, url} = await openApp(t, browsers[engine], options);
       const external = watchExternal(context, url);
       await page.locator('#search').fill('3550');
-      assert.deepEqual(await page.locator('nav [data-tab]').allTextContents(), ['Bandes', 'Calculs', 'Boussole']);
+      assert.deepEqual(await page.locator('nav [data-tab]').allTextContents(), ['Bandes', 'Boussole', 'Calculs']);
       for (const button of [trigger(page), page.getByRole('button', {name: 'Voir mon signal'})]) {
         const box = await button.boundingBox();
         assert.ok(box && box.height >= 44);

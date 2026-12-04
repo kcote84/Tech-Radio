@@ -131,7 +131,7 @@ async function checkBandInfo(page) {
 async function checkThreeTabs(page) {
   const nav = page.locator('header + main > nav:first-child');
   const buttons = nav.getByRole('group', {name:'Onglets'}).getByRole('button');
-  assert.deepEqual(await buttons.allTextContents(), ['Bandes', 'Calculs', 'Boussole']);
+  assert.deepEqual(await buttons.allTextContents(), ['Bandes', 'Boussole', 'Calculs']);
   assert.equal(await page.locator('.hero, #field, #notes').count(), 0);
   assert.equal(new Set(await buttons.evaluateAll(items => items.map(item => item.offsetTop))).size, 1);
   const activePanel = () => page.locator('main > section:visible').getAttribute('id');

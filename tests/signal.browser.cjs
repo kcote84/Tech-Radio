@@ -15,6 +15,34 @@ after(async () => { await Promise.all(Object.values(browsers).map(browser => bro
 const trigger = page => page.getByRole('button', {name:'Voir mon signal', exact:true});
 const chooser = page => page.getByLabel('Choisir votre téléphone', {exact:true});
 const copy = page => page.locator('#signal-copy');
+const barsFallback = 'Si la mesure manque, consulte les barres du réseau cellulaire. Elles donnent seulement un niveau approximatif.';
+const expectedGuidance = {
+  iphone: 'Si la mesure manque, ouvre le centre de contrôle pour voir les barres de chaque ligne.',
+  pixel: 'S’il reste fermé, efface le code et utilise l’état de la SIM.',
+  motorola: 'Le razr 5G documenté affiche les dBm. ' + barsFallback,
+  xiaomi: 'Si rien ne s’ouvre, efface le code et cherche « état SIM » dans les paramètres. ' + barsFallback
+};
+async function checkDeviceCard(page, id, guide) {
+  await chooser(page).selectOption(id);
+  const dialog = page.locator('#signal-guide'), scope = dialog.locator('#signal-scope');
+  assert.equal(await dialog.locator('.signal-note').count(), 0);
+  assert.doesNotMatch(await dialog.innerText(),
+    /rapportés par la communauté|leur accès varie|sans essai sur téléphone physique|les menus varient|Google ne garantit pas|dépend du modèle|varient avec iOS|le chemin peut différer|peut désactiver ce menu/i, id);
+  const scopeExpected = !['galaxy', 'android', 'xiaomi', 'unknown'].includes(id);
+  assert.equal(await scope.isVisible(), scopeExpected, id);
+  assert.equal(await scope.textContent(), scopeExpected ? guide.scope : '', id);
+  assert.equal(await dialog.locator('#signal-method').innerText(), guide.title, id);
+  assert.deepEqual(await dialog.locator('#signal-steps li').allInnerTexts(), guide.steps, id);
+  assert.equal(await dialog.locator('#signal-limit').innerText(), expectedGuidance[id] ?? guide.limit, id);
+  assert.equal(await copy(page).isVisible(), !!guide.code, id);
+  assert.equal(await dialog.locator('#signal-code').inputValue(), guide.code || '', id);
+  assert.equal(await dialog.locator('#signal-code-help').textContent(), guide.codeHelp || '', id);
+  assert.equal(await dialog.locator('#signal-code-help').isVisible(), !!guide.codeHelp, id);
+  if (guide.code) assert.equal(await dialog.locator('#signal-code-label').innerText(), guide.codeLabel || 'Code à saisir dans Téléphone');
+  assert.equal(await dialog.locator('#galaxy-band-code').count(), id === 'galaxy' ? 1 : 0);
+  if (id !== 'galaxy') assert.doesNotMatch(await dialog.innerText(), /2263/);
+  assert.deepEqual(await dialog.locator('#signal-sources a').evaluateAll(links => links.map(a => [a.textContent, a.getAttribute('href')])), guide.sources, id);
+}
 const external = (page, url) => {
   const requests = [];
   page.context().on('request', req => {
@@ -91,7 +119,7 @@ for (const [engine, profile] of [['Chromium', android], ['WebKit', iphone]]) {
         if (native) await page.evaluate(() => navigator.clipboard.writeText('témoin de copie'));
         await trigger(page).click();
         await chooser(page).selectOption('galaxy');
-        assert.match(await page.locator('#signal-scope').innerText(), /communauté.*One UI.*CSC.*opérateur.*Aucun essai sur téléphone physique/);
+        assert.ok(await page.locator('#signal-scope').isHidden());
         assert.match(await page.locator('#signal-steps').innerText(), /SIM en service.*cellule servante.*LTE Band.*NR Band.*EARFCN.*NR-ARFCN.*PCI.*voisines.*NSA.*LTE d’ancrage/s);
         assert.match(await page.locator('#signal-limit').innerText(), /Repli officiel Samsung.*État de la carte SIM/);
         const tutorial = page.locator('.galaxy-tutorial');
@@ -181,7 +209,7 @@ for (const [engine, profile] of [['Chromium', android], ['WebKit', iphone]]) {
     });
   }
 
-  test(engine + ' : ordinateur, choix par défaut, toutes les procédures, copie sur geste, refus et Échap', async t => {
+  test(engine + ' : ordinateur, 26 fiches sans avertissement générique, procédures, sources et copie sur geste', async t => {
     const {page, url} = await openApp(t, browsers[engine], {viewport:{width:1024, height:720}}, clipboardFixture);
     const requests = external(page, url);
     await page.evaluate(() => {
@@ -194,20 +222,14 @@ for (const [engine, profile] of [['Chromium', android], ['WebKit', iphone]]) {
     await page.keyboard.press('Enter');
     assert.equal(await page.locator('#signal-device').innerText(), 'Suivez ces étapes sur votre téléphone');
     assert.equal(await chooser(page).inputValue(), '');
+    assert.ok(await page.locator('#signal-scope').isHidden());
     assert.ok(await chooser(page).evaluate(el => el.size > 1 && el === document.activeElement));
     await bounds(page);
     if (engine === 'Chromium') await capture(page, 'signal-PC-choix');
+    assert.equal(await chooser(page).locator('option[value]:not([value=""])').count(), 26);
     for (const [id, guide] of Object.entries(signalGuides)) {
-      await chooser(page).selectOption(id);
-      assert.deepEqual(await page.locator('#signal-steps li').allTextContents(), guide.steps);
-      assert.equal(await copy(page).isVisible(), !!guide.code, id);
-      assert.equal(await page.locator('#galaxy-band-code').count(), id === 'galaxy' ? 1 : 0);
-      if (id !== 'galaxy') assert.doesNotMatch(await page.locator('#signal-guide').innerText(), /2263/);
-      assert.equal(await page.locator('#signal-code-help').isVisible(), !!guide.codeHelp, id);
-      if (guide.code) assert.equal(await page.locator('#signal-code-label').innerText(), guide.codeLabel || 'Code à saisir dans Téléphone');
+      await checkDeviceCard(page, id, guide);
       if (engine === 'Chromium' && id === 'pixel') await capture(page, 'signal-PC-pixel');
-      assert.deepEqual(await page.locator('#signal-sources a').evaluateAll(links => links.map(link => link.getAttribute('href'))),
-        guide.sources.map(([, url]) => url), id);
     }
     assert.deepEqual(await page.evaluate(() => window.writes), []);
     assert.equal(await page.locator('a[href^="tel:"],a[href^="sms:"],a[href^="intent:"]').count(), 0);
@@ -232,7 +254,7 @@ for (const [engine, profile] of [['Chromium', android], ['WebKit', iphone]]) {
     assert.deepEqual(requests, []);
   });
 
-  test(engine + ' : guide accessible hors ligne après fermeture du serveur et rechargement', async t => {
+  test(engine + ' : 26 fiches, précautions et replis hors ligne après fermeture du serveur', async t => {
     const {page, context, url, stopServer} = await openApp(t, browsers[engine], profile);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     await stopServer();
@@ -241,8 +263,7 @@ for (const [engine, profile] of [['Chromium', android], ['WebKit', iphone]]) {
     const tab = await context.newPage();
     assert.ok((await tab.goto(url)).fromServiceWorker());
     await trigger(tab).click();
-    await chooser(tab).selectOption('iphone');
-    assert.equal(await tab.locator('#signal-code').inputValue(), signalGuides.iphone.code);
+    for (const [id, guide] of Object.entries(signalGuides)) await checkDeviceCard(tab, id, guide);
     await chooser(tab).selectOption('sonim');
     assert.match(await tab.locator('#signal-scope').innerText(), /TELUS.*Rogers/);
     assert.match(await tab.locator('#signal-steps').innerText(), /cellulaire/);
@@ -300,7 +321,7 @@ test('Chromium Pixel 7 : copie et collage du code exact en ligne et hors ligne, 
     assert.equal(await chooser(page).inputValue(), 'pixel');
     assert.match(await page.locator('#signal-steps').innerText(), /Paramètres → À propos du téléphone → État de la carte SIM/);
     assert.match(await page.locator('#signal-code-help').innerText(), /dernier \*.*à la main.*pas sur Appeler.*sans modifier aucun réglage/);
-    assert.match(await page.locator('#signal-limit').innerText(), /modèle.*version.*opérateur.*composeur.*Google ne garantit pas/);
+    assert.equal(await page.locator('#signal-limit').innerText(), expectedGuidance.pixel);
     assert.equal(await code.inputValue(), expected);
     await copy(page).click();
     await page.getByText('Code copié.', {exact:true}).waitFor({timeout:5000});

@@ -2,22 +2,22 @@
 
 // Les métadonnées ci-dessous sont générées par npm run release:assets.
 const RELEASE = {
-  "version": "1.2.7",
-  "revision": "dc5383d112eeebe006a1d238",
+  "version": "1.2.8",
+  "revision": "499fcf731ce74a6fd613423f",
   "files": {
-    "./index.html": "sha256-YIfBbI1Hs3N/qJfnz9mBGiDPIGC/TfFTba2LkwWM/wk=",
-    "./styles.css": "sha256-akeKAwwOjNzF6OGaa4HKZj+BEPriiNS35equApZkF/0=",
+    "./index.html": "sha256-K0hOClKlugie8IqgDzD0+ZPsfNH+1hjym2p4HUaoJLg=",
+    "./styles.css": "sha256-hrgDoJOmYdo3lQOYxEIdwn4TwZSfTKqq5egANkguJFY=",
     "./install.js": "sha256-+7TDyFVnrCBPq+u77di2jc8LtXq0PcCCN1je/CVS+JQ=",
     "./data.js": "sha256-DiNOTDCnVe8FzCm3ZKnuZrzdnlzGNU9msIuwocMmAxY=",
-    "./app.js": "sha256-+I1ZY7CVr0H91wSMsDms/Gf7sTI2hdZ48kEliKiMwjg=",
+    "./app.js": "sha256-MD8va1+pQIFC2qR+W05MPbBqJ2tif9/5WvK1PN3xTZQ=",
     "./compass.js": "sha256-MtGDFql31ErAeX1uc65pLTCELTDBs2gNZ4z+3xFrZw8=",
     "./signal-data.js": "sha256-V+AFIrlcBduR8CxF0/5xYYgmUCf6ZLcAOsZHOvjEVho=",
-    "./signal.js": "sha256-9xIkatQAx8gDfvKN9xgyhd35bRCS0RtQ01gl2nNcHyI=",
+    "./signal.js": "sha256-xsTAh19iS1WsJ2u8yNORFC9RrxiPm3XEJjHBkxAns1M=",
     "./glossary-data.js": "sha256-GXqTf4qEivgi3xmVcBBIh23ZoOE2Xfw5rqO07kQ0f8g=",
     "./benchmark-data.js": "sha256-M+c8BjbuDMytPSMd1A3qU16mjFeI0yjh+BcyH7YYYc8=",
     "./glossary.js": "sha256-jOJRYEx5jVQJxO5QWLNZbzqrq6WK8RxhiVgPeIEXqu8=",
     "./updates.js": "sha256-Y5JhjrdXe9RfVIg7NNH0833KHzAHkkAeYBjOjWehop4=",
-    "./manifest.webmanifest": "sha256-nhwrPLRw9gh2F9arCR3YsH+4FxoOaavRQ9SA4kmW180=",
+    "./manifest.webmanifest": "sha256-n1etvdmHjqUNgRXsLRzrQBWbbNDzrdbw0tzEOaxDY5s=",
     "./icon-192.png": "sha256-7lYCBZy1iqcbYDQaxDkXg+ZABuG43QBGC9HvCClG5Ns=",
     "./icon-512.png": "sha256-8bbB0m768B/E7pDWn6C68QUsQo9qWAH8NoVgjcPn9Sg="
   }

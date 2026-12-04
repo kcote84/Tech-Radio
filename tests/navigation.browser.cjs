@@ -82,7 +82,8 @@ for (const [engine, phone] of [['Chromium', android], ['WebKit', iphone]]) {
       const menu = page.locator('#nav-items'), entries = menu.getByRole('button');
       const back = page.locator('#nav-back'), forward = page.locator('#nav-forward');
       const shortcut = page.locator('#glossary-open');
-      assert.deepEqual(await entries.allTextContents(), ['Bandes', 'Calculs', 'Boussole', 'Voir mon signal', 'Lexique et normes']);
+      const calculator = menu.getByRole('button', {name:'Calculs', exact:true});
+      assert.deepEqual(await entries.allTextContents(), ['Bandes', 'Boussole', 'Voir mon signal', 'Lexique et normes', 'Calculs']);
       assert.equal(await page.locator('[aria-haspopup="dialog"][aria-controls="glossary"], [aria-haspopup="dialog"][aria-controls="signal-guide"]').count(), 2);
       assert.equal(await page.locator('#bands #signal-open, #bands #glossary-open').count(), 0);
       const initial = await page.evaluate(viewport);
@@ -92,24 +93,21 @@ for (const [engine, phone] of [['Chromium', android], ['WebKit', iphone]]) {
       assert.equal(initial.start, true);
       assert.equal(initial.end, !mobile);
       if (mobile) {
-        assert.ok(initial.entries.some(item => item.visible >= 20 && item.visible <= item.width * .8), 'Le début du titre suivant dépasse visiblement dans le menu');
+        const signal = initial.entries[2];
+        assert.ok(signal.visible >= 20 && initial.entries[4].visible === 0);
         assert.ok((await forward.boundingBox()).width >= 44);
       } else {
         assert.ok(initial.entries.every(item => item.visible === item.width));
       }
       await capture(page, engine + '-menu-' + width);
       if (mobile) {
-        const partial = initial.entries.find(item => item.visible > 0 && item.visible < item.width - 1);
-        await page.touchscreen.tap(partial.left + partial.visible / 2, partial.top + partial.height / 2);
-        if (width === 320) {
-          assert.equal(await page.locator('[data-tab][aria-pressed=true]').innerText(), 'Boussole');
-        } else {
-          assert.ok(await page.locator('#signal-guide').evaluate(el => el.matches(':modal')));
-          await page.keyboard.press('Escape');
-        }
+        const signal = initial.entries[2];
+        await page.touchscreen.tap(signal.left + signal.visible / 2, signal.top + signal.height / 2);
+        assert.ok(await page.locator('#signal-guide').evaluate(el => el.matches(':modal')));
+        await page.keyboard.press('Escape');
         await entries.first().focus();
         await entries.nth(1).tap();
-        assert.equal(await page.locator('[data-tab][aria-pressed=true]').innerText(), 'Calculs');
+        assert.equal(await page.locator('[data-tab][aria-pressed=true]').innerText(), 'Boussole');
         await entries.first().tap();
         for (let i = 0; i < 3 && await forward.isVisible(); i++) {
           await forward.tap();
@@ -118,10 +116,16 @@ for (const [engine, phone] of [['Chromium', android], ['WebKit', iphone]]) {
         await forward.waitFor({state:'hidden'});
         assert.ok(await back.isVisible());
         assert.equal(await page.locator('dialog[open]').count(), 0);
+        const end = await page.evaluate(viewport);
+        assert.ok([...initial.entries, ...end.entries].some(item => item.visible >= 20 && item.visible <= item.width * .8));
+        assert.equal(end.entries[4].visible, end.entries[4].width);
         await capture(page, engine + '-menu-fin-' + width);
+        await calculator.tap();
+        assert.ok(await page.locator('#tools').isVisible());
         await back.tap();
         await forward.waitFor();
         await entries.first().focus();
+        await entries.first().tap();
         await menuAtRest(menu);
         if (engine === 'Chromium') {
           await swipeLeft(page, context, await menu.boundingBox());
@@ -160,6 +164,15 @@ for (const [engine, phone] of [['Chromium', android], ['WebKit', iphone]]) {
         const {entries:boxes} = await page.evaluate(viewport);
         assert.ok(boxes[i].visible >= boxes[i].width - 1, 'Titre entièrement visible au focus ' + i);
       }
+      await page.keyboard.press('Enter');
+      assert.equal(await calculator.getAttribute('aria-pressed'), 'true');
+      assert.ok(await page.locator('#tools').isVisible());
+      await page.locator('#first').fill('-95');
+      await page.locator('#second').fill('-85');
+      assert.equal(await page.locator('#delta').innerText(), '+10 dB : niveau en hausse.');
+      await calculator.focus();
+      await page.keyboard.press('Shift+Tab');
+      assert.ok(await shortcut.evaluate(el => el === document.activeElement));
       await page.evaluate(() => {
         window.searchFocusEvents = 0;
         document.getElementById('glossary-search').addEventListener('focus', () => window.searchFocusEvents++);
@@ -195,6 +208,39 @@ for (const [engine, phone] of [['Chromium', android], ['WebKit', iphone]]) {
     });
   }
 
+  test(engine + ' : chevrons sur ordinateur, focus en bout de menu et accès à Calculs', async t => {
+    const {page} = await openApp(t, engines[engine], {viewport:{width:1024, height:768}});
+    const menu = page.locator('#nav-items'), back = page.locator('#nav-back'), forward = page.locator('#nav-forward');
+    const bands = menu.getByRole('button', {name:'Bandes'}), calculator = menu.getByRole('button', {name:'Calculs'});
+    assert.ok(await back.isHidden() && await forward.isHidden());
+    await page.setViewportSize({width:520, height:768});
+    await forward.waitFor();
+    assert.ok(await back.isHidden());
+    await forward.focus();
+    await page.keyboard.press('Space');
+    await forward.waitFor({state:'hidden'});
+    assert.ok(await calculator.evaluate(el => el === document.activeElement));
+    assert.equal(await bands.getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('dialog[open]').count(), 0);
+    await page.keyboard.press('Enter');
+    assert.ok(await page.locator('#tools').isVisible());
+    await back.focus();
+    await page.keyboard.press('Enter');
+    await back.waitFor({state:'hidden'});
+    assert.ok(await bands.evaluate(el => el === document.activeElement));
+    assert.equal(await calculator.getAttribute('aria-pressed'), 'true');
+    await forward.click();
+    await forward.waitFor({state:'hidden'});
+    await back.click();
+    await back.waitFor({state:'hidden'});
+    await page.setViewportSize({width:1024, height:768});
+    await forward.waitFor({state:'hidden'});
+    assert.ok(await back.isHidden());
+    const {entries, width} = await page.evaluate(viewport);
+    assert.equal(width, 1024);
+    assert.ok(entries.every(item => item.visible === item.width));
+  });
+
   test(engine + ' : hors ligne, trois onglets, deux panneaux, compteurs et case après filtres', async t => {
     const {page, context, url, stopServer} = await openApp(t, engines[engine], phone);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
@@ -214,14 +260,24 @@ for (const [engine, phone] of [['Chromium', android], ['WebKit', iphone]]) {
     await search.fill('');
     await offline.getByRole('button', {name:'Toutes', exact:true}).click();
     await checkStatus(bands, '30 bandes', true);
-    for (const tab of ['Bandes', 'Calculs', 'Boussole']) {
+    for (const tab of ['Bandes', 'Boussole', 'Calculs']) {
       await offline.getByRole('button', {name:tab, exact:true}).click();
+      if (tab === 'Calculs') {
+        await offline.locator('#first').fill('-85');
+        await offline.locator('#second').fill('-95');
+        assert.equal(await offline.locator('#delta').innerText(), '-10 dB : niveau en baisse.');
+      }
       for (const [id, dialog] of [['signal-open', 'signal-guide'], ['glossary-open', 'glossary']]) {
         await offline.locator('#' + id).focus();
         await offline.keyboard.press('Enter');
-        assert.ok(await offline.locator('#' + dialog).evaluate(el => el.matches(':modal')));
+        const panel = offline.locator('#' + dialog);
+        assert.ok(await panel.evaluate(el => el.matches(':modal')));
         if (dialog === 'glossary') assert.equal(await offline.evaluate(() => document.activeElement.id), 'glossary-title');
-        await offline.locator('#' + dialog).getByRole('button', {name:'Fermer', exact:true}).click();
+        // Le focus natif peut revenir au raccourci avant l’événement close du panneau.
+        await Promise.all([
+          panel.evaluate(el => new Promise(resolve => el.addEventListener('close', () => resolve(), {once:true}))),
+          panel.getByRole('button', {name:'Fermer', exact:true}).click()
+        ]);
         await offline.waitForFunction(id => document.activeElement.id === id, id);
         assert.equal(await offline.locator('[data-tab][aria-pressed=true]').innerText(), tab);
       }

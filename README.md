@@ -18,7 +18,7 @@ Ouvre l’app une première fois en ligne et attends **Prêt hors ligne** dans l
 
 ## Lexique et normes
 
-Le menu du haut donne accès à **Voir mon signal** et à **Lexique et normes** depuis chacun des trois onglets. Sur un petit écran, fais glisser le menu ou touche un chevron, puis touche la destination. Au clavier, Tab parcourt les cinq entrées. Fermer un panneau ramène à son raccourci dans l’onglet en cours.
+Le menu du haut présente **Bandes**, **Boussole**, **Voir mon signal**, **Lexique et normes**, puis **Calculs**. Les deux panneaux sont accessibles depuis chacun des trois onglets. Sur un petit écran, fais glisser le menu ou touche un chevron, puis touche la destination. Au clavier, Tab parcourt les cinq entrées. Fermer un panneau ramène à son raccourci dans l’onglet en cours.
 
 À l’ouverture du lexique, le titre reçoit le focus. Touche le champ pour saisir un sigle, un terme avec ou sans accents ou un numéro de norme. Choisis une catégorie pour restreindre les résultats. Les 27 définitions donnent le terme français, son nom anglais et un repère terrain. Dans les listes de bandes et du lexique, les lecteurs d’écran peuvent annoncer le nombre de résultats. Un message visible indique quand la recherche est vide de résultats.
 
@@ -39,7 +39,7 @@ Coche **Repères chiffrés** pour consulter les dix repères hors ligne. Touche 
 
 Dans le menu du haut, touche **Voir mon signal**. Sur ordinateur, choisis le téléphone dont tu veux consulter la procédure. Sur mobile, tu peux corriger la famille proposée ou sélectionner **Modèle inconnu**. Une référence telle que `SM-S921W` est affichée telle que le navigateur la fournit. Sur un iPhone dont le navigateur indique uniquement la famille, le guide affiche « Apple iPhone ».
 
-Le guide réunit 24 familles et deux choix de repli. Chaque fiche précise les modèles ou la version documentés. Les sources comprennent notamment des guides canadiens pour TELUS et Rogers ainsi que ceux de TCL et de ZTE. Les barres donnent une indication approximative. Pour comparer deux lectures en dBm, vérifie qu’elles concernent la même ligne, la même technologie et la même mesure (par exemple le RSRP). [Catalogue des procédures et de leurs sources](signal-data.js)
+Le guide réunit 24 familles et deux choix de repli. Chaque fiche présente la procédure, ses précautions et la solution de repli. Les modèles et versions documentés sont précisés lorsqu’ils sont connus. Les sources comprennent notamment des guides canadiens pour TELUS et Rogers ainsi que ceux de TCL et de ZTE. Les barres donnent une indication approximative. Pour comparer deux lectures en dBm, vérifie qu’elles concernent la même ligne, la même technologie et la même mesure (par exemple le RSRP). [Catalogue des procédures et de leurs sources](signal-data.js)
 
 Quatre fiches proposent un code de consultation à saisir soi-même dans l’app Téléphone. Pour l’iPhone, le guide canadien de SureCall documente l’ouverture de Field Test. Apple décrit les barres et les indicateurs double SIM. Pour les Xiaomi compatibles, le constructeur documente l’ouverture des informations du téléphone. Android permet de désactiver ce menu. Les chemins et les mesures disponibles varient avec le modèle, la version et l’opérateur. **Copier le code** agit sur un clic. Si le navigateur refuse, le code est sélectionné pour permettre la copie manuelle. [SureCall Canada, p. 27](https://surecall.com/content/prod_downloads/user-guides/Flare_3.0_Canada_User_Guide.pdf#page=28) · [Apple Canada](https://support.apple.com/fr-ca/guide/iphone/iphef7bb57dc/ios) · [Xiaomi](https://www.mi.com/my/support/faq/details/KA-07141/) · [AOSP](https://android.googlesource.com/platform/packages/apps/Settings/+/8839335d58b)
 
@@ -105,10 +105,10 @@ Les tests du lexique vérifient les recherches **VSWR**, **ROS**, **SINR** et **
 
 Les essais 1.2.6 vérifient les valeurs et les unités, l’égalité aux bornes Teltonika, la lecture simultanée des classes à 320 et 390 px, les notes B12/B17 et les deux boutons de copie Galaxy sur mobile et ordinateur. Chromium utilise son presse-papier natif. WebKit utilise un presse-papier de test qui contrôle le geste et simule le refus.
 
-Pour inclure la migration réelle, définis `RADIO_TERRAIN_PREVIOUS` sur le commit public 1.2.6 ci-dessous ou sur `eb6362d` (même arbre local). Le serveur sert ces octets, puis la 1.2.7 et une version d’essai sur la même origine. Les tests vérifient le cache, le rechargement unique, l’onglet en cours, la recherche, la catégorie et le passage de l’ancien bouton à la nouvelle case. Les bases antérieures restent utilisables avec `a59324b` pour la 1.2.5, `0e04f09` pour la 1.2.4, `194317b` pour la 1.2.3 et `9fbc729` pour la 1.2.2.
+Pour inclure la migration réelle, définis `RADIO_TERRAIN_PREVIOUS` sur le commit public 1.2.7 ci-dessous ou sur `bcd5485` (même arbre local). Le serveur sert ces octets, puis la 1.2.8 et une version d’essai sur la même origine. Les tests vérifient le cache, le rechargement unique, le nouvel ordre du menu et la conservation du calcul en cours. Les bases antérieures restent utilisables avec `2982f06` pour la 1.2.6, `a59324b` pour la 1.2.5, `0e04f09` pour la 1.2.4, `194317b` pour la 1.2.3 et `9fbc729` pour la 1.2.2.
 
 ```powershell
-$env:RADIO_TERRAIN_PREVIOUS = '2982f06f38447c12188707521e28abb2453d5b84'
+$env:RADIO_TERRAIN_PREVIOUS = '33ccebeba6fbb77b9e7c50b89ea271960e48effd'
 npm test
 ```
 

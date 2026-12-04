@@ -362,7 +362,7 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
     const ref = process.env.RADIO_TERRAIN_PREVIOUS;
     const previousVersion = JSON.parse(execFileSync('git', ['show', ref + ':package.json'])).version;
     test(name + ' : vraie ' + previousVersion + ' → ' + version + ' puis ' + next + ' sur la même origine', {timeout: 60000}, async t => {
-      assert.ok(['1.2.2', '1.2.3', '1.2.4', '1.2.5', '1.2.6'].includes(previousVersion));
+      assert.ok(['1.2.2', '1.2.3', '1.2.4', '1.2.5', '1.2.6', '1.2.7'].includes(previousVersion));
       const tracked = new Set(execFileSync('git', ['ls-tree', '--name-only', ref], {encoding:'utf8'}).trimEnd().split(/\r?\n/));
       const old = new Map();
       for (const file of first.keys()) {
@@ -380,8 +380,17 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
       await visibleVersion(page, previousVersion);
       await activated(page, site.url, previousVersion, old);
       const fromButton = previousVersion === '1.2.6';
+      const fromOldMenu = previousVersion === '1.2.7';
       assert.equal(await page.locator('button#glossary-benchmarks').count(), fromButton ? 1 : 0);
       const origin = await startSearch(page);
+      if (fromOldMenu) {
+        assert.deepEqual(await page.locator('#nav-items button').allTextContents(),
+          ['Bandes', 'Calculs', 'Boussole', 'Voir mon signal', 'Lexique et normes']);
+        assert.match(await page.locator('#signal-guide .signal-note').textContent(), /Les menus varient/);
+        await page.getByRole('button', {name:'Calculs', exact:true}).click();
+        await page.locator('#first').fill('-95');
+        await page.locator('#second').fill('-85');
+      }
       const fromGlossary = fromButton || previousVersion === '1.2.5';
       if (fromGlossary) {
         await page.locator('#glossary-open').click();
@@ -417,6 +426,16 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
         await intact(arriving);
         await site.stopServer();
         await offline(context, arriving);
+        if (fromOldMenu) {
+          assert.deepEqual(await page.locator('#nav-items button').allTextContents(),
+            ['Bandes', 'Boussole', 'Voir mon signal', 'Lexique et normes', 'Calculs']);
+          assert.equal(await page.locator('#nav-items button').last().getAttribute('aria-pressed'), 'true');
+          assert.ok(await page.locator('#tools').isVisible());
+          assert.equal(await page.locator('#first').inputValue(), '-95');
+          assert.equal(await page.locator('#second').inputValue(), '-85');
+          assert.equal(await page.locator('#delta').innerText(), '+10 dB : niveau en hausse.');
+          assert.equal(await page.evaluate(() => document.activeElement.id), 'second');
+        }
         if (fromGlossary) {
           assert.ok(await page.locator('#glossary').isVisible());
           const mode = page.getByRole('checkbox', {name:'Repères chiffrés'});
@@ -454,6 +473,12 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
         await page.locator('#glossary-search').focus();
         await arriving.getByRole('button', {name:'Boussole', exact:true}).click();
         await arriving.getByRole('button', {name:'Voir mon signal'}).click();
+        if (fromOldMenu) {
+          await arriving.locator('#signal-family').selectOption('galaxy');
+          assert.equal(await arriving.locator('#signal-guide .signal-note').count(), 0);
+          assert.ok(await arriving.locator('#signal-scope').isHidden());
+          assert.match(await arriving.locator('.galaxy-tutorial').innerText(), /même SIM.*Select All Bands.*Apply Band Configuration.*vérifie de nouveau la réception/s);
+        }
         await arriving.locator('#signal-family').selectOption('iphone');
         assert.equal(await arriving.locator('#signal-code').inputValue(), '*3001#12345#*');
         await arriving.locator('#signal-sources summary').click();

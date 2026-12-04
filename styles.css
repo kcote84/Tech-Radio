@@ -77,7 +77,6 @@ nav { position: relative; display: block; margin-block: 12px; }
 #signal-sources summary { min-height: 44px; font-size: .9rem; }
 #signal-sources ul { margin-top: 0; padding-inline: 30px 12px; }
 #signal-sources a { display: inline-block; padding-block: 5px; }
-.signal-note { border-top: 1px solid var(--border); padding-top: 10px; margin: 14px 0 0; }
 #signal-reading { padding-inline: 10px; }
 #signal-reading dt { color: var(--mint); font-weight: 700; }
 #signal-reading dd { margin: 2px 0 8px; }
