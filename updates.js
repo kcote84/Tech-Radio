@@ -28,9 +28,11 @@
       manual: by('compass-manual').getAttribute('aria-pressed') === 'true',
       info: by('band-info').open,
       signal: by('signal-guide').open ? {
-        manual: by('signal-family').dataset.manual, sources: by('signal-sources').open, scroll: by('signal-guide').scrollTop
+        manual: by('signal-family').dataset.manual, sources: by('signal-sources').open, reading: by('signal-reading').open, scroll: by('signal-guide').scrollTop
       } : null,
       glossary: by('glossary').open ? {
+        benchmarks: by('glossary-benchmarks').getAttribute('aria-pressed') === 'true',
+        sources: Array.from(by('glossary-results').querySelectorAll('details[open]'), item => item.id),
         query: by('glossary-search').value, category: by('glossary-category').value, scroll: by('glossary-results').scrollTop
       } : null,
       focus: active.id,
@@ -58,9 +60,13 @@
       by('signal-guide').dispatchEvent(new CustomEvent('radio-terrain:restore-guide', {detail: view.signal}));
     }
     if (view.glossary && !by('bands').hidden) {
+      if (view.glossary.benchmarks) by('glossary-benchmarks').click();
       by('glossary-search').value = view.glossary.query;
       by('glossary-category').value = view.glossary.category;
       by('glossary-open').click();
+      for (const details of by('glossary-results').querySelectorAll('details')) {
+        details.open = view.glossary.sources?.includes(details.id) === true;
+      }
       by('glossary-results').scrollTop = view.glossary.scroll;
     }
     const focused = by(view.focus) || rows.find(row => bandId(row) === view.focusedBand)?.querySelector('summary');

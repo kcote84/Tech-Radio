@@ -66,7 +66,10 @@ async function checkTowerBands(page) {
   for (const [band, mode, tx, rx] of [
     ['B66', 'FDD', '2110 à 2200 MHz', '1710 à 1780 MHz'],
     ['n29', 'SDL', '717 à 728 MHz', 'Aucun RX tour'],
-    ['B29', 'FDD', '717 à 728 MHz', 'Aucun RX tour']
+    ['B29', 'FDD', '717 à 728 MHz', 'Aucun RX tour'],
+    ['B12', 'FDD', '729 à 746 MHz', '699 à 716 MHz'],
+    ['B17', 'FDD', '734 à 746 MHz', '704 à 716 MHz'],
+    ['n12', 'FDD', '729 à 746 MHz', '699 à 716 MHz']
   ]) {
     await search.fill(band);
     assert.deepEqual(await resultIds(page), [band]);
@@ -75,6 +78,14 @@ async function checkTowerBands(page) {
     await row.locator('summary').click();
     assert.deepEqual(await row.locator('.grid span').allInnerTexts(), ['TX (DL)', 'RX (UL)']);
     assert.deepEqual(await row.locator('.grid b').allInnerTexts(), [tx, rx]);
+    const note = row.getByText(/La B17 est entièrement comprise dans la B12 \(700 MHz inférieur\), mais la B12 est plus large/);
+    if (band === 'B12' || band === 'B17') {
+      assert.ok(await note.isVisible());
+      assert.match(await note.innerText(), /ne garantit pas la compatibilité réseau.*n12.*distincte/);
+      assert.match(await note.getByRole('link').getAttribute('href'), /ts_136101v123000p\.pdf#page=29$/);
+    } else {
+      assert.equal(await note.count(), 0);
+    }
   }
   for (const [mhz, band, direction] of [
     ['2190', 'B66', 'TX (DL)'], ['1750', 'B66', 'RX (UL)'], ['720', 'n29', 'TX (DL)']

@@ -362,7 +362,7 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
     const ref = process.env.RADIO_TERRAIN_PREVIOUS;
     const previousVersion = JSON.parse(execFileSync('git', ['show', ref + ':package.json'])).version;
     test(name + ' : vraie ' + previousVersion + ' → ' + version + ' puis ' + next + ' sur la même origine', {timeout: 60000}, async t => {
-      assert.ok(['1.2.2', '1.2.3', '1.2.4'].includes(previousVersion));
+      assert.ok(['1.2.2', '1.2.3', '1.2.4', '1.2.5'].includes(previousVersion));
       const tracked = new Set(execFileSync('git', ['ls-tree', '--name-only', ref], {encoding:'utf8'}).trimEnd().split(/\r?\n/));
       const old = new Map();
       for (const file of first.keys()) {
@@ -372,15 +372,21 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
       const gate = new Promise(resolve => { unblock = resolve; });
       t.after(unblock);
       const site = await startSite(t, async file => {
-        if (release === first && file === 'glossary-data.js') await gate;
+        if (release === first && file === 'benchmark-data.js') await gate;
         return release.get(file);
       });
       const {page, context} = await openApp(t, engines[name], device, installedDisplay, site);
       await controlled(page);
       await visibleVersion(page, previousVersion);
       await activated(page, site.url, previousVersion, old);
-      assert.equal(await page.locator('#glossary-open').count(), 0);
+      assert.equal(await page.locator('#glossary-benchmarks').count(), 0);
       const origin = await startSearch(page);
+      const fromGlossary = previousVersion === '1.2.5';
+      if (fromGlossary) {
+        await page.locator('#glossary-open').click();
+        await page.locator('#glossary-category').selectOption('Mesures du signal');
+        await page.locator('#glossary-search').fill('RTWP');
+      }
       const oldNavigations = watchNavigations(page);
       release = first;
       const arriving = await context.newPage();
@@ -402,13 +408,25 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
         await intact(arriving);
         await site.stopServer();
         await offline(context, arriving);
-        await page.getByRole('button', {name:'Lexique et normes'}).click();
+        if (fromGlossary) {
+          assert.ok(await page.locator('#glossary').isVisible());
+          assert.equal(await page.locator('#glossary-benchmarks').getAttribute('aria-pressed'), 'false');
+          assert.equal(await page.locator('#glossary-search').inputValue(), 'RTWP');
+          assert.equal(await page.locator('#glossary-category').inputValue(), 'Mesures du signal');
+        } else {
+          await page.getByRole('button', {name:'Lexique et normes'}).click();
+        }
         await page.locator('#glossary-category').selectOption('Mesures d’antenne et de câble');
         await page.locator('#glossary-search').fill('ROS');
         assert.equal(await page.locator('#glossary-results h4').innerText(), 'VSWR / ROS');
         await page.locator('#glossary-category').selectOption('Mesures du signal');
         await page.locator('#glossary-search').fill('RTWP');
         assert.equal(await page.locator('#glossary-results h4').innerText(), 'RTWP');
+        await page.locator('#glossary-benchmarks').click();
+        await page.locator('#glossary-category').selectOption('Pas de seuil universel');
+        assert.match(await page.locator('#glossary-results table').innerText(), /−105 dBm.*−95 dBm.*×10/s);
+        await page.locator('.benchmark-sources summary').click();
+        await page.locator('#glossary-search').focus();
         await arriving.getByRole('button', {name:'Voir mon signal'}).click();
         await arriving.locator('#signal-family').selectOption('iphone');
         assert.equal(await arriving.locator('#signal-code').inputValue(), '*3001#12345#*');
@@ -426,7 +444,9 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
         await intact(page);
         assert.ok(await page.locator('#glossary').isVisible());
         assert.equal(await page.locator('#glossary-search').inputValue(), 'RTWP');
-        assert.equal(await page.locator('#glossary-category').inputValue(), 'Mesures du signal');
+        assert.equal(await page.locator('#glossary-category').inputValue(), 'Pas de seuil universel');
+        assert.equal(await page.locator('#glossary-benchmarks').getAttribute('aria-pressed'), 'true');
+        assert.ok(await page.locator('.benchmark-sources').evaluate(el => el.open));
         assert.equal(await page.locator('#glossary-results h4').innerText(), 'RTWP');
         assert.equal(await page.evaluate(() => document.activeElement.id), 'glossary-search');
         await intact(arriving);

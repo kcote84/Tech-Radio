@@ -47,6 +47,15 @@ test('3550 MHz, bornes inclusives et filtres LTE et NR', () => {
   assert.equal(frequency('AWS'), null);
 });
 
+test('B12 et B17 restent deux fiches LTE avec recouvrement partiel de B12, n12 reste en NR', () => {
+  for (const id of ['B12', 'B17', 'n12']) assert.deepEqual(bandsFor(id), [id]);
+  for (const [mhz, expected] of [[699, ['B12']], [704, ['B12', 'B17']], [716, ['B12', 'B17']],
+    [729, ['B12']], [734, ['B12', 'B17']], [746, ['B12', 'B17']]]) {
+    assert.deepEqual(bandsFor(String(mhz), 'LTE').filter(id => id === 'B12' || id === 'B17'), expected);
+  }
+  assert.deepEqual(bandsFor('n12', 'LTE'), []);
+});
+
 test('écart en dB et lectures invalides', () => {
   assert.equal(parseMeasurement('−90,5') - parseMeasurement('-85'), -5.5);
   for (const value of ['', '-', 'ab', '1e9', '12kg']) assert.ok(Number.isNaN(parseMeasurement(value)));
@@ -97,7 +106,9 @@ test('signal : chaque procédure fournit un exemple, des étapes, une limite et 
     for (const [label, url] of guide.sources) assert.ok(label && new URL(url).protocol === 'https:', id);
   }
   assert.deepEqual(Object.fromEntries(Object.entries(signalGuides).filter(([, guide]) => guide.code)
-    .map(([id, guide]) => [id, guide.code])), {iphone:'*3001#12345#*', pixel:'*#*#4636#*#*', xiaomi:'*#*#4636#*#*'});
+    .map(([id, guide]) => [id, guide.code])), {iphone:'*3001#12345#*', pixel:'*#*#4636#*#*', galaxy:'*#0011#', xiaomi:'*#*#4636#*#*'});
+  assert.deepEqual(Object.entries(signalGuides).filter(([, guide]) => guide.bandCode)
+    .map(([id, guide]) => [id, guide.bandCode]), [['galaxy', '*#2263#']]);
 });
 
 const androidUA = model => 'Mozilla/5.0 (Linux; Android 14; ' + model + ') Chrome/130.0 Mobile Safari/537.36';

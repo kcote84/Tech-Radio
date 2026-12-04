@@ -2,21 +2,22 @@
 
 // Les métadonnées ci-dessous sont générées par npm run release:assets.
 const RELEASE = {
-  "version": "1.2.5",
-  "revision": "8ea43dcbd85bb05a631635f2",
+  "version": "1.2.6",
+  "revision": "3a1f48ec8900da5af7d2be0e",
   "files": {
-    "./index.html": "sha256-qNyKtrxNUEBanZHGrdLari3z1CExNYPazxq4/X/hhDE=",
-    "./styles.css": "sha256-XcNRk1B3HsR4Sb/yoUHyoBC8GQhFVIQhfzy1SEsmiAE=",
+    "./index.html": "sha256-9lqR3FzsGUa/GTdK0Xqed8DpUs9CY9N2rPd6DbhkW9o=",
+    "./styles.css": "sha256-L+lmA4Dh7KrLhqSEM2tM7lOdTgT3aAJh8Abqg02W2cg=",
     "./install.js": "sha256-+7TDyFVnrCBPq+u77di2jc8LtXq0PcCCN1je/CVS+JQ=",
-    "./data.js": "sha256-Ogr6WvgWRdlaVceMmwnqM0j/U9BIZlqTcQpfiwy8c0k=",
-    "./app.js": "sha256-28k0oN3D6H+qAPzHqJhCUiPD90iPZ35kVj+rLsCwEHc=",
+    "./data.js": "sha256-DiNOTDCnVe8FzCm3ZKnuZrzdnlzGNU9msIuwocMmAxY=",
+    "./app.js": "sha256-9N3X529Xa4hEP5zY2YVDlcthIfR1cVkjUze+pk/OKEI=",
     "./compass.js": "sha256-MtGDFql31ErAeX1uc65pLTCELTDBs2gNZ4z+3xFrZw8=",
-    "./signal-data.js": "sha256-FqPoScxeHAJ6Kvh4eLINRCzYh2KAcQhiOhNu/DncvhQ=",
-    "./signal.js": "sha256-lUw8EI5lrw58VfNgWJAgRywpjFe9KFVSyzh6mvrAlNM=",
+    "./signal-data.js": "sha256-V+AFIrlcBduR8CxF0/5xYYgmUCf6ZLcAOsZHOvjEVho=",
+    "./signal.js": "sha256-9xIkatQAx8gDfvKN9xgyhd35bRCS0RtQ01gl2nNcHyI=",
     "./glossary-data.js": "sha256-GXqTf4qEivgi3xmVcBBIh23ZoOE2Xfw5rqO07kQ0f8g=",
-    "./glossary.js": "sha256-lNlUSTGplT8D+fy1e2QhIi3G9ybESdwxOncdQT7FVTc=",
-    "./updates.js": "sha256-rlryFDLGPdcLpTbzBpvvRfI8nEWiKrQe2c5h4bQ+bSo=",
-    "./manifest.webmanifest": "sha256-mBDCUAmsmwmPEsO240LJaC0CouV68muIuBmVTR0MATQ=",
+    "./benchmark-data.js": "sha256-M+c8BjbuDMytPSMd1A3qU16mjFeI0yjh+BcyH7YYYc8=",
+    "./glossary.js": "sha256-KDYmUrwwoz/kYGialeUOtCY+gxmI4jG68VyMkUK1jpc=",
+    "./updates.js": "sha256-EdSSSTe8QMCxLnyzgh+7vUfEmxz2M4hIw5m1LzH6mso=",
+    "./manifest.webmanifest": "sha256-L6pXrrIY1MtKApVs05jJf7TEp5MMUuPQu4rq9O3zOL0=",
     "./icon-192.png": "sha256-7lYCBZy1iqcbYDQaxDkXg+ZABuG43QBGC9HvCClG5Ns=",
     "./icon-512.png": "sha256-8bbB0m768B/E7pDWn6C68QUsQo9qWAH8NoVgjcPn9Sg="
   }

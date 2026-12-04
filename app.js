@@ -36,6 +36,14 @@ function render(){
    }
    body.append(grid,el('p',ul ? duplex[mode] : duplex.SDL));
    if(note) body.append(el('p',note));
+   const reference = bandReferences[id];
+   if (reference) {
+     const paragraph = el('p', reference.note + ' ');
+     const link = el('a', reference.label);
+     link.href = reference.url;
+     paragraph.append(link);
+     body.append(paragraph);
+   }
    row.append(sum,body);frag.append(row);
  }
  if(!arr.length)frag.append(el('p','Aucune bande de cette sélection ne correspond. Essaie n78, B66 ou 3550 MHz.'));

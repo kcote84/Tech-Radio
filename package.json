@@ -1,6 +1,6 @@
 {
   "name": "radio-terrain",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "private": true,
   "scripts": {
     "release:assets": "node scripts/release.cjs",

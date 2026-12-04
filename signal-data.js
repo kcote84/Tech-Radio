@@ -35,11 +35,19 @@ const signalGuides = (() => {
         ['AOSP · disponibilité du menu de test', 'https://android.googlesource.com/platform/packages/apps/Settings/+/8839335d58b'], androidStatus, pixelBars]
     },
     galaxy: {
-      name: 'Samsung', scope: 'Galaxy · libellés variables selon One UI',
-      title: 'État de la carte SIM',
-      steps: ['Ouvre Paramètres → À propos du téléphone (ou de l’appareil) → Informations sur le statut ou État.',
-        'Ouvre État de la carte SIM. Consulte la force du signal en dBm pour la ligne voulue.'],
-      limit: fallback, sources: [['Samsung · mesure en dBm', 'https://www.samsung.com/lb/support/mobile-devices/smart-phone-how-to-check-signal-strength/'],
+      name: 'Samsung Galaxy', scope: 'Menus rapportés par la communauté. Leur accès varie selon le Galaxy, One UI, la configuration régionale (CSC) et l’opérateur. Aucun essai sur téléphone physique.',
+      title: 'Lire la cellule en service',
+      steps: ['Dans Téléphone Samsung → Clavier, saisis manuellement le code de lecture ServiceMode. Choisis la SIM en service si le menu le propose.',
+        'Dans la rubrique de la cellule servante (Serving Cell), relève LTE Band ou NR Band, le canal EARFCN ou NR-ARFCN s’il apparaît, puis le PCI. La liste des cellules voisines décrit d’autres cellules.',
+        'En 5G NSA, distingue la porteuse LTE d’ancrage et la porteuse NR associée. Le PCI est réutilisé et ne suffit pas à identifier une tour ou un secteur.'],
+      code: '*#0011#', codeLabel: 'Code de lecture ServiceMode', bandCode: '*#2263#',
+      codeHelp: 'Copier place seulement le texte dans le presse-papier. Entre le code dans le clavier Samsung sans appuyer sur Appeler.',
+      limit: 'Repli officiel Samsung : Paramètres → À propos du téléphone (ou de l’appareil) → Informations sur le statut ou État → État de la carte SIM. Lis la force du signal de la ligne en dBm si elle apparaît. Si un code reste sans effet ou si un menu diffère, utilise ce chemin et conserve les réglages.',
+      sources: [['Samsung · mesure en dBm et état SIM', 'https://www.samsung.com/lb/support/mobile-devices/smart-phone-how-to-check-signal-strength/'],
+        ['Samsung Community · ServiceMode, cellule servante et voisines', 'https://community.samsung.com/it/conversations/galaxy-s26-series/galaxy-s26-problemi-di-ricezione-aggancio-5g-dopo-gli-ultimi/eu_15274153'],
+        ['Samsung Members · accès variable au menu de bandes', 'https://community.samsung.com/in/conversations/galaxy-m/Band-select-mode/r2_20916977'],
+        ['Samsung US Community · choix LTE et restauration rapportés', 'https://community.samsung.com/us/conversations/legacy-s-phones/S10-Rear-Camera-Auto-Focus-Problem/us_1004474?commentId=us_1005227'],
+        ['Témoignage Galaxy Fold · libellés du menu et Go Main', 'https://www.reddit.com/r/GalaxyFold/comments/sn76qt/'],
         ['TELUS · indicateur du Galaxy Alpha', 'https://static.telus.com/common/cms/files/get-help/downloads/Samsung-Galaxy-Alpha-User-Guide-EN.pdf#page=24']]
     },
     motorola: {

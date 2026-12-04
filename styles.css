@@ -47,18 +47,37 @@ nav { margin-top: 18px; }
 #signal-steps li + li { margin-top: .5em; }
 #signal-steps li::marker { color: var(--mint); font-weight: 700; }
 .signal-copy { flex-wrap: wrap; justify-content: start; }
-#signal-code { width: calc(15ch + 22px); min-height: 44px; font: 1rem ui-monospace, monospace; margin: 0; padding-inline: 8px; }
-#signal-copy-status { margin: 4px 0; color: var(--mint); font-size: .88rem; }
+.signal-copy input { width: calc(15ch + 22px); max-width: 100%; min-height: 44px; font: 1rem ui-monospace, monospace; margin: 0; padding-inline: 8px; }
+.signal-code-box [role=status] { margin: 4px 0; color: var(--mint); font-size: .88rem; }
 #signal-sources { background: var(--bg); margin-bottom: 0; }
 #signal-sources summary { min-height: 44px; font-size: .9rem; }
 #signal-sources ul { margin-top: 0; padding-inline: 30px 12px; }
 #signal-sources a { display: inline-block; padding-block: 5px; }
 .signal-note { border-top: 1px solid var(--border); padding-top: 10px; margin: 14px 0 0; }
+#signal-reading { padding-inline: 10px; }
+#signal-reading dt { color: var(--mint); font-weight: 700; }
+#signal-reading dd { margin: 2px 0 8px; }
+.galaxy-tutorial { margin: 16px 0; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+.galaxy-tutorial figcaption, .galaxy-tutorial h4 { color: var(--mint); font-weight: 700; }
+.galaxy-tutorial ol { margin-bottom: 0; padding-left: 1.65em; }
+.galaxy-tutorial > ol > li { padding: 0 0 12px 9px; border-left: 2px solid var(--border); }
+.galaxy-tutorial > ol > li::marker { color: var(--mint); font-weight: 700; }
+.galaxy-tutorial > ol > li:last-child { padding-bottom: 0; }
+.galaxy-tutorial h4, .galaxy-tutorial p { margin: 5px 0; }
+.galaxy-tutorial .signal-code-box { margin-top: 10px; }
+.galaxy-route { margin: 6px 0; padding: 0; list-style: none; }
+.galaxy-route li { border: 1px solid var(--border); border-radius: 6px; background: var(--card); padding: 6px 8px; }
+.galaxy-route li + li { margin-top: 5px; }
+.galaxy-route b { display: block; color: var(--txt); }
+.galaxy-route span { color: var(--muted); font-size: .88rem; }
 #glossary[open] { display: flex; flex-direction: column; }
 .glossary-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0 12px; }
 .glossary-controls label { font-size: .9rem; }
 #glossary-search { margin: 0; min-height: 44px; }
-#glossary-count { margin: 10px 0 6px; font-size: .85rem; }
+.glossary-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-block: 6px; }
+#glossary-count { flex: 1 1 5rem; margin: 0; font-size: .85rem; }
+#glossary-benchmarks { font-size: .86rem; padding-inline: 10px; }
+#glossary-benchmarks[aria-pressed=false] { color: var(--mint); }
 #glossary-results { min-height: 0; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
 #glossary-results h3 { margin: 0; padding-block: 9px; border-bottom: 1px solid var(--border); font-size: 1rem; }
 #glossary-results section + section { margin-top: 14px; }
@@ -67,6 +86,26 @@ nav { margin-top: 18px; }
 #glossary-results [lang=en] { display: block; margin-top: 2px; color: var(--muted); font-size: .88rem; }
 #glossary-results p { margin: 5px 0 0; }
 #glossary-results a { display: inline-block; padding: 10px 2px; }
+#glossary-results section > small { display: block; color: var(--mint); font-weight: 700; }
+#glossary-results h5 { margin: 10px 0 0; font-size: .95rem; }
+#glossary-results table { width: 100%; margin-block: 6px; border-collapse: collapse; font-size: .91rem; font-variant-numeric: tabular-nums; }
+#glossary-results th, #glossary-results td { padding: 6px 4px; border-bottom: 1px solid var(--border); text-align: end; }
+#glossary-results th:first-child { text-align: start; }
+#glossary-results thead th { color: var(--muted); font-size: .82rem; }
+#glossary-results tbody th { font-weight: 500; }
+.benchmark-sources { background: var(--bg); padding-inline: 8px; font-size: .88rem; }
+.benchmark-sources summary { min-height: 44px; padding: 6px; }
+#glossary-results .benchmark-sources a { display: block; }
+.benchmark-sources[open] { padding-bottom: 8px; }
+@media (max-width: 480px) {
+  #glossary.show-benchmarks { max-width: none; padding: 12px; }
+  .show-benchmarks .signal-heading h2 { font-size: 1.08rem; }
+  .show-benchmarks .glossary-controls label { margin: 5px 0 3px; font-size: .85rem; }
+  .show-benchmarks .glossary-summary { margin-block: 3px; }
+  .show-benchmarks #glossary-results h3 { padding-block: 5px; }
+  .show-benchmarks #glossary-results article { padding-block: 8px; }
+  .show-benchmarks #glossary-results th, .show-benchmarks #glossary-results td { padding-block: 3px; }
+}
 @media (max-height: 460px) {
   #glossary[open] { display: block; }
   #glossary-results { overflow: visible; }

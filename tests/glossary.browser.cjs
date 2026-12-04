@@ -15,6 +15,15 @@ const trigger = page => page.getByRole('button', {name: 'Lexique et normes', exa
 const search = page => page.getByRole('searchbox', {name: 'Rechercher dans le lexique'});
 const category = page => page.getByLabel('Catégorie', {exact: true});
 const titles = page => page.locator('#glossary-results h4');
+const numericMode = page => page.getByRole('button', {name: 'Repères chiffrés', exact: true});
+const card = (page, title) => page.locator('#glossary-results article').filter({has: page.getByRole('heading', {name: title, exact: true})});
+const tableRows = table => table.locator('tbody tr').evaluateAll(rows => rows.map(row => Array.from(row.cells, cell => cell.textContent)));
+const teltonika = {
+  RSRP: ['dBm', 'x ≥ −80', '−90 ≤ x < −80', '−100 ≤ x < −90', 'x < −100'],
+  RSRQ: ['dB', 'x ≥ −10', '−15 ≤ x < −10', '−20 < x < −15', 'x ≤ −20'],
+  SINR: ['dB', 'x ≥ 20', '13 ≤ x < 20', '0 < x < 13', 'x ≤ 0'],
+  RSSI: ['dBm', 'x > −65', '−75 ≤ x ≤ −65', '−85 ≤ x < −75', '−95 < x < −85', 'x ≤ −95']
+};
 const expectedTerms = ['VSWR / ROS', 'RL', 'DTF', 'RF', 'TX', 'RX', 'UL', 'DL', 'FDD', 'TDD', 'SDL', 'MIMO',
   'RSRP', 'RSRQ', 'RSSI', 'SINR', 'RTWP', 'LTE', 'NR', 'UE', 'BS', 'PCI', 'EARFCN', 'NR-ARFCN', 'dB', 'dBm', 'dBi'];
 const expectedSources = ['3GPP TS 36.101', '3GPP TS 38.101-1', '3GPP TS 36.214', '3GPP TS 38.215',
@@ -58,6 +67,90 @@ async function bounds(page) {
 }
 
 for (const [engine, phone] of [['Chromium', android], ['WebKit', iphone]]) {
+  for (const width of [320, 390]) {
+    test(engine + ' : repères chiffrés à ' + width + ' px, VSWR/RL, bornes Teltonika, RTWP, DTF et normes', async t => {
+      const {page, context, url} = await openApp(t, browsers[engine], {...phone, viewport: {width, height: width === 320 ? 568 : 844}});
+      const external = watchExternal(context, url);
+      await trigger(page).click();
+      await search(page).fill('VSWR');
+      await numericMode(page).focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await numericMode(page).getAttribute('aria-pressed'), 'true');
+      assert.equal(await search(page).inputValue(), 'VSWR');
+      assert.deepEqual(await titles(page).allTextContents(), ['VSWR / ROS / RL']);
+      const results = page.locator('#glossary-results');
+      assert.equal(await results.locator('section > small').innerText(), 'Idéal physique');
+      assert.deepEqual(await tableRows(results.getByRole('table')), [
+        ['1:1', '0 %', '+∞ dB'], ['1,5:1', '≈ 4 %', '≈ 14,0 dB'], ['2:1', '≈ 11,1 %', '≈ 9,5 dB'], ['∞', '100 %', '0 dB']
+      ]);
+      assert.match(await results.innerText(), /ROS est bas.*RL positif est élevé.*aucun seuil universel/s);
+      await bounds(page);
+      await search(page).fill('');
+      assert.equal(await titles(page).count(), 10);
+      await category(page).selectOption('Repère fabricant');
+      const heading = 'Repères de réception au terminal (guide Teltonika)';
+      assert.ok(await results.getByRole('heading', {name: heading, exact: true}).isVisible());
+      assert.match(await results.innerText(), /Quectel ou MeiG.*4G\/5G/);
+      for (const [code, [unit, ...ranges]] of Object.entries(teltonika)) {
+        await search(page).fill(code);
+        assert.equal(await titles(page).first().innerText(), code);
+        const table = card(page, code).getByRole('table');
+        assert.equal(await table.locator('thead th').last().innerText(), 'Lecture x (' + unit + ')');
+        assert.deepEqual((await tableRows(table)).map(row => row[1]), ranges);
+        assert.ok(await table.evaluate(el => {
+          const viewport = el.closest('#glossary-results').getBoundingClientRect();
+          const rect = el.getBoundingClientRect();
+          return rect.top >= viewport.top && rect.bottom <= viewport.bottom;
+        }), code + ' : toutes les classes doivent être visibles ensemble après la recherche');
+        await bounds(page);
+      }
+      assert.match(await card(page, 'RSSI').innerText(), /agrège.*interférences.*bruit/);
+      const disclosure = results.locator('summary');
+      await disclosure.focus();
+      await page.keyboard.press('Enter');
+      assert.match(await results.innerText(), /borne intermédiaire.*égalité.*garantissent ni débit.*conformité 3GPP.*alarme de tour/s);
+      await page.keyboard.press('Tab');
+      assert.ok(await results.getByRole('link', {name: /Teltonika/}).evaluate(a => a === document.activeElement));
+      assert.equal(await results.getByRole('link').getAttribute('href'), 'https://wiki.teltonika-networks.com/view/Mobile_Signal_Strength_Recommendations#4G_and_5G');
+      await search(page).fill('RSRP');
+      if (process.env.RADIO_TERRAIN_CAPTURES && width === 390 && engine === 'Chromium') {
+        await page.screenshot({path: path.join(process.env.RADIO_TERRAIN_CAPTURES, 'reperes-rsrp-390.png'), scale: 'css'});
+      }
+      await category(page).selectOption('Pas de seuil universel');
+      assert.equal(await titles(page).count(), 0);
+      await search(page).fill('RTWP');
+      assert.deepEqual(await tableRows(results.getByRole('table')), [
+        ['Lecture initiale', '−105 dBm'], ['Lecture suivante', '−95 dBm'], ['Hausse de 10 dB', '×10']
+      ]);
+      assert.match(await results.innerText(), /Exemple fictif.*UMTS FDD.*ne prouve pas une panne.*bande passante.*branche.*charge.*équipement.*LTE\/NR/s);
+      await search(page).fill('DTF');
+      assert.match(await results.innerText(), /mètres \(m\).*plus loin.*pas de distance cible universelle/s);
+
+      await category(page).selectOption('Limite réglementaire / spécification');
+      await search(page).fill('3450');
+      assert.deepEqual(await titles(page).allTextContents(), ['PNRH-520']);
+      assert.match(await results.innerText(), /3 450 à 3 900 MHz.*3 800 MHz.*aucune autorisation d’émettre/s);
+      await search(page).fill('n78');
+      assert.deepEqual(await tableRows(card(page, '5G n78').getByRole('table')), [['TX et RX (TDD)', '3 300 à 3 800 MHz']]);
+      await numericMode(page).click();
+      await category(page).selectOption('Normes et sources');
+      await search(page).fill('B66');
+      const lte = card(page, '3GPP TS 36.101');
+      assert.deepEqual(await tableRows(lte.getByRole('table')), [['RX (UL)', '1 710 à 1 780 MHz'], ['TX (DL)', '2 110 à 2 200 MHz']]);
+      assert.match(await lte.innerText(), /agrégation de porteuses/);
+      await search(page).fill('n78');
+      assert.deepEqual(await titles(page).allTextContents(), ['3GPP TS 38.101-1', 'PNRH-520']);
+      assert.match(await card(page, '3GPP TS 38.101-1').getByRole('table').innerText(), /3 300 à 3 800 MHz/);
+      assert.match(await card(page, 'PNRH-520').getByRole('table').innerText(), /3 450 à 3 900 MHz/);
+      await numericMode(page).click();
+      assert.equal(await category(page).inputValue(), 'Limite réglementaire / spécification');
+      await bounds(page);
+      await search(page).focus();
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => document.activeElement.id === 'glossary-open');
+      assert.deepEqual(external, []);
+    });
+  }
   for (const width of [320, 390, 1024]) {
     test(engine + ' : lexique à ' + width + ' px, VSWR, ROS, SINR, RTWP, accents, clavier et catégories', async t => {
       const viewport = {width, height: width === 320 ? 568 : width === 390 ? 844 : 720};
@@ -122,6 +215,8 @@ for (const [engine, phone] of [['Chromium', android], ['WebKit', iphone]]) {
       await bounds(page);
       await category(page).focus();
       await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'glossary-benchmarks');
+      await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(() => document.activeElement.id), 'glossary-results');
       await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Consulter 3GPP TS 36.101');
@@ -150,7 +245,7 @@ for (const [engine, phone] of [['Chromium', android], ['WebKit', iphone]]) {
     });
   }
 
-  test(engine + ' : RTWP, lexique complet et sources après arrêt du serveur et nouvelle navigation', async t => {
+  test(engine + ' : repères VSWR, RSRP, RTWP, lexique et normes après arrêt du serveur et nouvelle navigation', async t => {
     const {page, context, url, stopServer} = await openApp(t, browsers[engine], phone);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     await stopServer();
@@ -171,7 +266,7 @@ for (const [engine, phone] of [['Chromium', android], ['WebKit', iphone]]) {
     const docs = offline.locator('#glossary-results article');
     assert.equal(await docs.count(), expectedSources.length);
     for (const doc of await docs.all()) {
-      assert.ok((await doc.locator('p').innerText()).length > 70);
+      assert.ok((await doc.locator('p').first().innerText()).length > 70);
       const url = new URL(await doc.getByRole('link').getAttribute('href'));
       assert.equal(url.protocol, 'https:');
       assert.ok(['www.etsi.org', 'ised-isde.canada.ca', 'cdn.rohde-schwarz.com', 'dl.cdn-anritsu.com'].includes(url.host));
@@ -180,6 +275,15 @@ for (const [engine, phone] of [['Chromium', android], ['WebKit', iphone]]) {
     assert.match(await docs.innerText(), /3 450 à 3 900 MHz/);
     await search(offline).fill('seuil');
     assert.match(await docs.innerText(), /seuil spécifié par l’opérateur ou le fabricant/);
+    await numericMode(offline).click();
+    await search(offline).fill('');
+    assert.equal(await titles(offline).count(), 10);
+    for (const [q, value] of [['VSWR', '≈ 11,1 %'], ['RSRP', 'x ≥ −80'], ['RTWP', '−105 dBm']]) {
+      await search(offline).fill(q);
+      assert.ok((await offline.locator('#glossary-results article').first().textContent()).includes(value));
+      await offline.locator('.benchmark-sources summary').first().click();
+      assert.ok(await offline.locator('.benchmark-sources a').first().isVisible());
+    }
     assert.deepEqual(external, []);
   });
 }

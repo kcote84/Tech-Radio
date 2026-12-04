@@ -14,7 +14,7 @@ after(async () => { await Promise.all(Object.values(browsers).map(browser => bro
 
 const trigger = page => page.getByRole('button', {name:'Voir mon signal', exact:true});
 const chooser = page => page.getByLabel('Choisir votre téléphone', {exact:true});
-const copy = page => page.getByRole('button', {name:'Copier le code'});
+const copy = page => page.locator('#signal-copy');
 const external = (page, url) => {
   const requests = [];
   page.context().on('request', req => {
@@ -72,6 +72,73 @@ function clipboardFixture() {
   }});
 }
 for (const [engine, profile] of [['Chromium', android], ['WebKit', iphone]]) {
+  for (const width of [320, 390, 1024]) {
+    test(engine + ' : Galaxy à ' + width + ' px, deux codes sur clic, retour initial et copie hors ligne', async t => {
+      const viewport = {width, height: width === 320 ? 568 : width === 390 ? 844 : 720};
+      const options = width === 1024 ? {viewport} : {...profile, viewport};
+      const native = engine === 'Chromium';
+      const {page, context, url, stopServer} = await openApp(t, browsers[engine], options, native ? undefined : clipboardFixture);
+      if (native) await context.grantPermissions(['clipboard-read', 'clipboard-write'], {origin: new URL(url).origin});
+      const requests = external(page, url);
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      for (const online of [true, false]) {
+        if (!online) {
+          await stopServer();
+          if (native) await context.setOffline(true);
+          assert.equal(await page.evaluate(() => fetch('./temoin-galaxy').then(() => true, () => false)), false);
+          assert.ok((await page.reload()).fromServiceWorker());
+        }
+        if (native) await page.evaluate(() => navigator.clipboard.writeText('témoin de copie'));
+        await trigger(page).click();
+        await chooser(page).selectOption('galaxy');
+        assert.match(await page.locator('#signal-scope').innerText(), /communauté.*One UI.*CSC.*opérateur.*Aucun essai sur téléphone physique/);
+        assert.match(await page.locator('#signal-steps').innerText(), /SIM en service.*cellule servante.*LTE Band.*NR Band.*EARFCN.*NR-ARFCN.*PCI.*voisines.*NSA.*LTE d’ancrage/s);
+        assert.match(await page.locator('#signal-limit').innerText(), /Repli officiel Samsung.*État de la carte SIM/);
+        const tutorial = page.locator('.galaxy-tutorial');
+        const instructions = await tutorial.locator(':scope > ol > li').allInnerTexts();
+        assert.equal(instructions.length, 3);
+        assert.match(instructions[0], /Préparer le retour normal.*configuration initiale.*\*#2263#.*même SIM.*Select All Bands.*All Band.*sélection notée.*Apply Band Configuration.*vérifie de nouveau la réception/s);
+        assert.match(instructions[1], /Clear All Bands.*jamais une sélection vide.*LTE Band Preference.*une seule bande LTE.*Go Main.*Apply Band Configuration.*NSA.*NR seule/s);
+        assert.match(instructions[2], /\*#0011#.*cellule servante.*ni fréquence ni secteur.*rétablissant la configuration initiale/s);
+        assert.match(await tutorial.innerText(), /couper le réseau et les appels.*indispensable/);
+        await bounds(page);
+        if (native) assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'témoin de copie');
+        else assert.deepEqual(await page.evaluate(() => window.writes), []);
+        for (const [label, id, code] of [['lecture', 'signal-code', '*#0011#'], ['sélection', 'galaxy-band-code', '*#2263#']]) {
+          const field = page.locator('#' + id);
+          const button = page.getByRole('button', {name:'Copier le code de ' + label + ' Samsung', exact:true});
+          assert.equal(await field.inputValue(), code);
+          await button.click();
+          await page.locator('.signal-code-box').filter({has:field}).getByRole('status').filter({hasText:'Code copié.'}).waitFor({timeout:5000});
+          if (native) assert.equal(await page.evaluate(() => navigator.clipboard.readText()), code);
+          else assert.deepEqual(await page.evaluate(() => window.writes.at(-1)), {text:code, gesture:true});
+        }
+        if (!native) {
+          await page.evaluate(() => { window.denyCopy = true; });
+          await page.getByRole('button', {name:'Copier le code de sélection Samsung'}).click();
+          assert.equal(await page.locator('#galaxy-band-code').evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd)), '*#2263#');
+        }
+        if (process.env.RADIO_TERRAIN_CAPTURES && width === 390 && native && online) {
+          await tutorial.evaluate(el => {
+            const dialog = el.closest('dialog');
+            dialog.scrollTop += el.getBoundingClientRect().top - dialog.getBoundingClientRect().top - 18;
+          });
+          await capture(page, 'galaxy-parcours-390');
+        }
+        await chooser(page).selectOption('pixel');
+        assert.equal(await page.locator('#galaxy-band-code').count(), 0);
+        assert.equal(await page.locator('#signal-code').inputValue(), '*#*#4636#*#*');
+        assert.doesNotMatch(await page.locator('#signal-guide').innerText(), /2263/);
+        await page.locator('#signal-reading summary').click();
+        assert.match(await page.locator('#signal-reading').innerText(), /EARFCN.*NR-ARFCN.*PCI.*cellule servante/s);
+        await page.locator('#signal-reading summary').click();
+        assert.equal(await page.locator('a[href^="tel:"], a[href^="intent:"], iframe, video').count(), 0);
+        await page.locator('#signal-close').click();
+      }
+      assert.equal(context.pages().length, 1);
+      assert.deepEqual(requests, []);
+    });
+  }
   for (const width of [320, 390]) {
     test(engine + ' : guide mobile à ' + width + ' px, famille, correction et maintien de la recherche', async t => {
       const device = {...profile, viewport:{width, height:width === 320 ? 568 : 844}};
@@ -134,6 +201,8 @@ for (const [engine, profile] of [['Chromium', android], ['WebKit', iphone]]) {
       await chooser(page).selectOption(id);
       assert.deepEqual(await page.locator('#signal-steps li').allTextContents(), guide.steps);
       assert.equal(await copy(page).isVisible(), !!guide.code, id);
+      assert.equal(await page.locator('#galaxy-band-code').count(), id === 'galaxy' ? 1 : 0);
+      if (id !== 'galaxy') assert.doesNotMatch(await page.locator('#signal-guide').innerText(), /2263/);
       assert.equal(await page.locator('#signal-code-help').isVisible(), !!guide.codeHelp, id);
       if (guide.code) assert.equal(await page.locator('#signal-code-label').innerText(), guide.codeLabel || 'Code à saisir dans Téléphone');
       if (engine === 'Chromium' && id === 'pixel') await capture(page, 'signal-PC-pixel');

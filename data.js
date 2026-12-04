@@ -1,3 +1,9 @@
+const lower700Reference = {
+  note: 'La B17 est entièrement comprise dans la B12 (700 MHz inférieur), mais la B12 est plus large. Ce recouvrement ne garantit pas la compatibilité réseau. La n12 est une bande 5G NR distincte.',
+  label: '3GPP TS 36.101, tableau 5.5-1',
+  url: 'https://www.etsi.org/deliver/etsi_ts/136100_136199/136101/12.30.00_60/ts_136101v123000p.pdf#page=29'
+};
+const bandReferences = {B12: lower700Reference, B17: lower700Reference};
 const bandRows=[
 ['B2','PCS · 1900','FDD',[1850,1910],[1930,1990]],
 ['B4','AWS-1 · 1700/2100','FDD',[1710,1755],[2110,2155]],

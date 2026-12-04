@@ -105,11 +105,18 @@ function setupSignalGuide() {
     }));
     by('signal-code-box').hidden = !guide.code;
     by('signal-code-label').textContent = guide.codeLabel || 'Code à saisir dans Téléphone';
+    by('signal-copy').setAttribute('aria-label', guide.bandCode ? 'Copier le code de lecture Samsung' : 'Copier le code');
     code.value = guide.code || '';
     by('signal-code-help').textContent = guide.codeHelp || '';
     by('signal-code-help').hidden = !guide.codeHelp;
     by('signal-copy-status').textContent = '';
     by('signal-limit').textContent = guide.limit;
+    const extra = by('signal-extra');
+    extra.replaceChildren();
+    if (guide.bandCode) {
+      extra.append(by('galaxy-band-template').content.cloneNode(true));
+      by('galaxy-band-code').value = guide.bandCode;
+    }
     sources.open = false;
     sources.querySelector('ul').replaceChildren(...guide.sources.map(([label, url]) => {
       const li = document.createElement('li'), a = document.createElement('a');
@@ -163,20 +170,24 @@ function setupSignalGuide() {
     }
     openGuide(false);
     sources.open = !!view.sources;
+    by('signal-reading').open = !!view.reading;
     dialog.scrollTop = view.scroll;
   });
-  by('signal-copy').addEventListener('click', async () => {
-    const ticket = revision, value = code.value;
+  dialog.addEventListener('click', async event => {
+    const box = event.target.closest('button[data-copy-code]')?.closest('.signal-code-box');
+    if (!box) return;
+    const field = box.querySelector('input'), status = box.querySelector('[role=status]');
+    const ticket = revision, value = field.value;
     if (!dialog.open || !value) return;
     try {
       await navigator.clipboard.writeText(value);
-      if (ticket === revision && dialog.open) by('signal-copy-status').textContent = 'Code copié.';
+      if (ticket === revision && dialog.open) status.textContent = 'Code copié.';
     } catch {
       if (ticket !== revision || !dialog.open) return;
-      code.focus();
-      code.select();
-      code.setSelectionRange(0, value.length);
-      by('signal-copy-status').textContent = 'Code sélectionné. Utilise Copier dans le menu de sélection ou le raccourci de ton clavier.';
+      field.focus();
+      field.select();
+      field.setSelectionRange(0, value.length);
+      status.textContent = 'Code sélectionné. Utilise Copier dans le menu de sélection ou le raccourci de ton clavier.';
     }
   });
 }
