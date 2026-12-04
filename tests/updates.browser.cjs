@@ -362,7 +362,7 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
     const ref = process.env.RADIO_TERRAIN_PREVIOUS;
     const previousVersion = JSON.parse(execFileSync('git', ['show', ref + ':package.json'])).version;
     test(name + ' : vraie ' + previousVersion + ' → ' + version + ' puis ' + next + ' sur la même origine', {timeout: 60000}, async t => {
-      assert.ok(['1.2.2', '1.2.3'].includes(previousVersion));
+      assert.ok(['1.2.2', '1.2.3', '1.2.4'].includes(previousVersion));
       const tracked = new Set(execFileSync('git', ['ls-tree', '--name-only', ref], {encoding:'utf8'}).trimEnd().split(/\r?\n/));
       const old = new Map();
       for (const file of first.keys()) {
@@ -372,13 +372,14 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
       const gate = new Promise(resolve => { unblock = resolve; });
       t.after(unblock);
       const site = await startSite(t, async file => {
-        if (release === first && file === 'updates.js') await gate;
+        if (release === first && file === 'glossary-data.js') await gate;
         return release.get(file);
       });
       const {page, context} = await openApp(t, engines[name], device, installedDisplay, site);
       await controlled(page);
       await visibleVersion(page, previousVersion);
       await activated(page, site.url, previousVersion, old);
+      assert.equal(await page.locator('#glossary-open').count(), 0);
       const origin = await startSearch(page);
       const oldNavigations = watchNavigations(page);
       release = first;
@@ -388,8 +389,8 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
       await visibleVersion(arriving, previousVersion);
       const openingOrigin = await startSearch(arriving);
       unblock();
-      if (previousVersion === '1.2.3') {
-        // Aucune navigation déclenchée par le test après l’ouverture. Le client 1.2.3 est servi tel que publié.
+      if (previousVersion !== '1.2.2') {
+        // Les clients installés depuis la 1.2.3 se rafraîchissent eux-mêmes après l’ouverture.
         await visibleVersion(arriving, version);
         await visibleVersion(page, version);
         await activated(arriving, site.url, version, first);
@@ -401,6 +402,13 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
         await intact(arriving);
         await site.stopServer();
         await offline(context, arriving);
+        await page.getByRole('button', {name:'Lexique et normes'}).click();
+        await page.locator('#glossary-category').selectOption('Mesures d’antenne et de câble');
+        await page.locator('#glossary-search').fill('ROS');
+        assert.equal(await page.locator('#glossary-results h4').innerText(), 'VSWR / ROS');
+        await page.locator('#glossary-category').selectOption('Mesures du signal');
+        await page.locator('#glossary-search').fill('RTWP');
+        assert.equal(await page.locator('#glossary-results h4').innerText(), 'RTWP');
         await arriving.getByRole('button', {name:'Voir mon signal'}).click();
         await arriving.locator('#signal-family').selectOption('iphone');
         assert.equal(await arriving.locator('#signal-code').inputValue(), '*3001#12345#*');
@@ -410,9 +418,17 @@ for (const [name, device] of [['Chromium', android], ['WebKit', iphone]]) {
         await site.resumeServer();
         await context.setOffline(false);
         await visibleVersion(arriving, next);
+        await visibleVersion(page, next);
         await activated(arriving, site.url, next, second);
         await repeatNotifications(arriving);
         assert.equal(openingNavigations(), 3);
+        assert.equal(oldNavigations(), 2);
+        await intact(page);
+        assert.ok(await page.locator('#glossary').isVisible());
+        assert.equal(await page.locator('#glossary-search').inputValue(), 'RTWP');
+        assert.equal(await page.locator('#glossary-category').inputValue(), 'Mesures du signal');
+        assert.equal(await page.locator('#glossary-results h4').innerText(), 'RTWP');
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'glossary-search');
         await intact(arriving);
         assert.ok(await arriving.locator('#signal-guide').isVisible());
         assert.equal(await arriving.locator('#signal-family').inputValue(), 'iphone');

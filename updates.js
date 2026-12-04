@@ -30,6 +30,9 @@
       signal: by('signal-guide').open ? {
         manual: by('signal-family').dataset.manual, sources: by('signal-sources').open, scroll: by('signal-guide').scrollTop
       } : null,
+      glossary: by('glossary').open ? {
+        query: by('glossary-search').value, category: by('glossary-category').value, scroll: by('glossary-results').scrollTop
+      } : null,
       focus: active.id,
       focusedBand: active.matches('#results summary') ? bandId(active.parentElement) : null,
       selection: typeof active.selectionStart === 'number' ? [active.selectionStart, active.selectionEnd, active.selectionDirection] : null,
@@ -54,11 +57,17 @@
     if (view.signal && !by('bands').hidden) {
       by('signal-guide').dispatchEvent(new CustomEvent('radio-terrain:restore-guide', {detail: view.signal}));
     }
+    if (view.glossary && !by('bands').hidden) {
+      by('glossary-search').value = view.glossary.query;
+      by('glossary-category').value = view.glossary.category;
+      by('glossary-open').click();
+      by('glossary-results').scrollTop = view.glossary.scroll;
+    }
     const focused = by(view.focus) || rows.find(row => bandId(row) === view.focusedBand)?.querySelector('summary');
     if (focused) {
       focused.focus({preventScroll: true});
       if (view.selection && typeof focused.selectionStart === 'number') focused.setSelectionRange(...view.selection);
-    } else if (!by('band-info').open && !by('signal-guide').open) {
+    } else if (!by('band-info').open && !by('signal-guide').open && !by('glossary').open) {
       document.activeElement.blur();
     }
     window.scrollTo(0, view.scrollY);

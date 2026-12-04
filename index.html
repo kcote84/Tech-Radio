@@ -5,17 +5,19 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0a1520">
   <meta name="description" content="Référence terrain indépendante sur les bandes LTE et 5G NR, les fréquences et les mesures RF.">
-  <link rel="manifest" href="./manifest.webmanifest?v=1.2.4">
-  <link rel="icon" href="./icon-192.png?v=1.2.4">
-  <link rel="apple-touch-icon" href="./icon-192.png?v=1.2.4">
-  <link rel="stylesheet" href="./styles.css?v=1.2.4" integrity="sha256-jjCaA9lgrc0D8CP1OlVb/Gs8nP+nk1Qp1ZHmkEuQpwY=">
-  <script src="./install.js?v=1.2.4" integrity="sha256-+7TDyFVnrCBPq+u77di2jc8LtXq0PcCCN1je/CVS+JQ=" defer></script>
-  <script src="./data.js?v=1.2.4" integrity="sha256-Ogr6WvgWRdlaVceMmwnqM0j/U9BIZlqTcQpfiwy8c0k=" defer></script>
-  <script src="./app.js?v=1.2.4" integrity="sha256-28k0oN3D6H+qAPzHqJhCUiPD90iPZ35kVj+rLsCwEHc=" defer></script>
-  <script src="./compass.js?v=1.2.4" integrity="sha256-MtGDFql31ErAeX1uc65pLTCELTDBs2gNZ4z+3xFrZw8=" defer></script>
-  <script src="./signal-data.js?v=1.2.4" integrity="sha256-FqPoScxeHAJ6Kvh4eLINRCzYh2KAcQhiOhNu/DncvhQ=" defer></script>
-  <script src="./signal.js?v=1.2.4" integrity="sha256-lUw8EI5lrw58VfNgWJAgRywpjFe9KFVSyzh6mvrAlNM=" defer></script>
-  <script src="./updates.js?v=1.2.4" integrity="sha256-Zdop3C0QHCpDV4n2977Vbi82dxVO7eLKFs4bD+O967U=" defer></script>
+  <link rel="manifest" href="./manifest.webmanifest?v=1.2.5">
+  <link rel="icon" href="./icon-192.png?v=1.2.5">
+  <link rel="apple-touch-icon" href="./icon-192.png?v=1.2.5">
+  <link rel="stylesheet" href="./styles.css?v=1.2.5" integrity="sha256-XcNRk1B3HsR4Sb/yoUHyoBC8GQhFVIQhfzy1SEsmiAE=">
+  <script src="./install.js?v=1.2.5" integrity="sha256-+7TDyFVnrCBPq+u77di2jc8LtXq0PcCCN1je/CVS+JQ=" defer></script>
+  <script src="./data.js?v=1.2.5" integrity="sha256-Ogr6WvgWRdlaVceMmwnqM0j/U9BIZlqTcQpfiwy8c0k=" defer></script>
+  <script src="./app.js?v=1.2.5" integrity="sha256-28k0oN3D6H+qAPzHqJhCUiPD90iPZ35kVj+rLsCwEHc=" defer></script>
+  <script src="./compass.js?v=1.2.5" integrity="sha256-MtGDFql31ErAeX1uc65pLTCELTDBs2gNZ4z+3xFrZw8=" defer></script>
+  <script src="./signal-data.js?v=1.2.5" integrity="sha256-FqPoScxeHAJ6Kvh4eLINRCzYh2KAcQhiOhNu/DncvhQ=" defer></script>
+  <script src="./signal.js?v=1.2.5" integrity="sha256-lUw8EI5lrw58VfNgWJAgRywpjFe9KFVSyzh6mvrAlNM=" defer></script>
+  <script src="./glossary-data.js?v=1.2.5" integrity="sha256-GXqTf4qEivgi3xmVcBBIh23ZoOE2Xfw5rqO07kQ0f8g=" defer></script>
+  <script src="./glossary.js?v=1.2.5" integrity="sha256-lNlUSTGplT8D+fy1e2QhIi3G9ybESdwxOncdQT7FVTc=" defer></script>
+  <script src="./updates.js?v=1.2.5" integrity="sha256-rlryFDLGPdcLpTbzBpvvRfI8nEWiKrQe2c5h4bQ+bSo=" defer></script>
   <title>Radio Terrain · LTE et 5G</title>
 </head>
 <body>
@@ -73,8 +75,29 @@
       </dialog>
       <div class="band-summary">
         <p id="count" class="eyebrow" aria-live="polite"></p>
-        <button type="button" id="signal-open" aria-haspopup="dialog" aria-controls="signal-guide">Voir mon signal</button>
+        <div class="band-actions">
+          <button type="button" id="signal-open" aria-haspopup="dialog" aria-controls="signal-guide">Voir mon signal</button>
+          <button type="button" id="glossary-open" aria-haspopup="dialog" aria-controls="glossary">Lexique et normes</button>
+        </div>
       </div>
+      <dialog id="glossary" aria-labelledby="glossary-title">
+        <div class="signal-heading">
+          <h2 id="glossary-title">Lexique et normes</h2>
+          <form method="dialog"><button type="submit" id="glossary-close">Fermer</button></form>
+        </div>
+        <div class="glossary-controls">
+          <div>
+            <label for="glossary-search">Rechercher dans le lexique</label>
+            <input id="glossary-search" type="search" placeholder="Sigle, terme ou norme" autocomplete="off" autofocus>
+          </div>
+          <div>
+            <label for="glossary-category">Catégorie</label>
+            <select id="glossary-category"><option value="">Toutes les catégories</option></select>
+          </div>
+        </div>
+        <p id="glossary-count" role="status"></p>
+        <div id="glossary-results" role="region" aria-label="Résultats du lexique" tabindex="0"></div>
+      </dialog>
       <dialog id="signal-guide" aria-labelledby="signal-title">
         <div class="signal-heading">
           <h2 id="signal-title">Voir mon signal</h2>
@@ -156,7 +179,7 @@
         <a href="https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/spectrum-allocation/spectrum-auctions">Enchères du spectre, ISDE</a>
       </p>
       <p>Outil indépendant, sans affiliation à un opérateur de télécommunications. Vérifie les documents autorisés et les procédures en vigueur avant une intervention. Aucune donnée de site ni collecte de données personnelles.</p>
-      <small>VERSION 1.2.4 · RÉFÉRENCE PUBLIQUE</small>
+      <small>VERSION 1.2.5 · RÉFÉRENCE PUBLIQUE</small>
     </footer>
   </main>
 </body>

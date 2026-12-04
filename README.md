@@ -14,7 +14,15 @@ La mention **Installée** apparaît à côté de l’état hors ligne dans l’e
 
 ## Utiliser les trois onglets hors ligne
 
-Ouvre l’app une première fois en ligne et attends **Prêt hors ligne** dans l’en-tête. Les bandes, les filtres, le calcul, la boussole manuelle, l’aide à l’installation et le guide **Voir mon signal** restent disponibles après rechargement sans réseau. Les documents de référence externes nécessitent une connexion.
+Ouvre l’app une première fois en ligne et attends **Prêt hors ligne** dans l’en-tête. Les bandes, les filtres, le calcul, la boussole manuelle, l’aide à l’installation, le guide **Voir mon signal** et **Lexique et normes** restent disponibles après rechargement sans réseau. Les documents de référence externes nécessitent une connexion.
+
+## Lexique et normes
+
+Dans **Bandes**, ouvre **Lexique et normes** à côté de **Voir mon signal**. Les 27 entrées donnent le terme français, son nom anglais et un repère terrain. La recherche accepte les sigles, les mots avec ou sans accents et les numéros de norme. Choisis une catégorie pour restreindre les résultats. **Fermer** ou **Échap** ramène au bouton et à la recherche de bande en cours.
+
+La catégorie **Normes et sources** donne la portée de 13 références publiques. Les spécifications 3GPP publiées par l’ETSI couvrent les bandes des terminaux, les mesures et les exigences RF des stations. Les documents d’ISDE couvrent l’attribution du spectre canadien, un plan technique et l’homologation. Les guides de Rohde & Schwarz et d’Anritsu expliquent les mesures d’antenne et de câble. Un ROS de 2:1 correspond à environ 11 % de puissance réfléchie. Le critère d’acceptation dépend de l’équipement ou de l’opérateur. Les définitions, les repères et les résumés des sources sont inclus dans le cache de la PWA. [Rohde & Schwarz, figure 10](https://cdn.rohde-schwarz.com/pws/campaigns/rsa/WhitePaper-Intro-to-EMC-Amplifiers.pdf#page=12)
+
+Cherche **RTWP** pour la puissance totale reçue en large bande côté station UMTS FDD. La lecture en dBm comprend les signaux utiles, les interférences et le bruit. La fiche précise les conditions de comparaison et renvoie à la définition au connecteur d’antenne RX, y compris la moyenne linéaire en diversité. Pour un compteur LTE ou NR, la définition applicable vient de la documentation de l’équipement. [3GPP TS 25.215 V19.0.0, § 5.2.1](https://www.etsi.org/deliver/etsi_ts/125200_125299/125215/19.00.00_60/ts_125215v190000p.pdf#page=16)
 
 ## Voir mon signal
 
@@ -34,7 +42,7 @@ L’identification utilise localement les indications explicites du navigateur. 
 
 À partir de la **1.2.3**, l’app installée affiche la nouvelle version dans la même ouverture. Le navigateur télécharge l’ensemble des ressources dans un cache distinct et vérifie chaque empreinte SHA-256. Une fois ce cache complet, le nouveau service worker prend le contrôle. La fenêtre installée compare sa version à celle du worker et se rafraîchit une fois si elles diffèrent. La première installation conserve la page affichée. [Cycle de vie du service worker](https://web.dev/articles/service-worker-lifecycle)
 
-Pour ce rafraîchissement, chaque fenêtre garde sa recherche, son filtre, les bandes dépliées, l’onglet actif, les deux lectures en dBm et les réglages manuels de boussole dans son stockage de session local. Si le guide de signal est ouvert, il reprend aussi la famille choisie manuellement et l’ouverture de ses sources. L’app restaure ces données puis les retire du stockage. Pour reprendre un cap en direct après le rafraîchissement, touche **Activer**. Si le navigateur bloque la sauvegarde, la saisie reste à l’écran. Un onglet ordinaire conserve également sa page jusqu’à sa prochaine navigation.
+Pour ce rafraîchissement, chaque fenêtre garde sa recherche, son filtre, les bandes dépliées, l’onglet actif, les deux lectures en dBm et les réglages manuels de boussole dans son stockage de session local. Si le guide de signal est ouvert, il reprend aussi la famille choisie manuellement et l’ouverture de ses sources. Si le lexique est ouvert, il reprend la recherche, la catégorie et la position dans les résultats. L’app restaure ces données puis les retire du stockage. Pour reprendre un cap en direct après le rafraîchissement, touche **Activer**. Si le navigateur bloque la sauvegarde, la saisie reste à l’écran. Un onglet ordinaire conserve également sa page jusqu’à sa prochaine navigation.
 
 **Transition depuis la 1.2.2.** Si cette version est déjà à l’écran quand la 1.2.3 arrive, la recherche en cours reste intacte. Une actualisation ou une réouverture affiche la 1.2.3, même hors ligne si le téléchargement est terminé. Cette étape est propre à la page 1.2.2 déjà distribuée. Les mises à jour suivantes s’appliquent automatiquement dans la fenêtre installée.
 
@@ -78,10 +86,12 @@ La suite ouvre l’app sous `/Tech-Radio/` dans Chromium et WebKit à 390 px. El
 
 Les tests du guide couvrent les profils mobiles Android et iPhone à 320 et 390 px, le choix sur ordinateur, les indications contradictoires, la correction manuelle, le presse-papier refusé et les procédures accessibles après l’arrêt du serveur. Sur le profil Pixel 7, Chromium copie le code et le recolle dans un champ local avec son propre presse-papier, en ligne puis hors ligne. Le test vérifie aussi la sélection manuelle quand la permission d’écriture est refusée. Les appareils sont simulés sur PC. Les procédures de consultation du modem proviennent de la documentation publique et n’ont pas été testées sur téléphone physique.
 
-Pour inclure la migration réelle, définis `RADIO_TERRAIN_PREVIOUS` sur le commit public 1.2.3 ci-dessous, ou sur `7564e4a` (même arbre local). Le serveur d’essai sert les octets de ce commit, puis la 1.2.4, puis une version d’essai sur la même origine. Les tests comptent les rechargements automatiques dans Chromium et WebKit, vérifient les empreintes du cache et contrôlent la recherche et le guide restaurés. Le scénario antérieur reste disponible avec `9fbc729` pour la 1.2.2.
+Les tests du lexique vérifient les recherches **VSWR**, **ROS**, **SINR** et **RTWP**, les accents, le filtre, le champ vide et l’absence de résultat. Ils exercent le clavier et mesurent les débordements à 320, 390 et 1 024 px dans Chromium et WebKit. Après l’arrêt du serveur, une nouvelle fenêtre doit retrouver les 27 entrées, les 13 résumés de sources et la fiche RTWP depuis le service worker.
+
+Pour inclure la migration réelle, définis `RADIO_TERRAIN_PREVIOUS` sur le commit public 1.2.4 ci-dessous, ou sur `e232b89` (même arbre local). Le serveur d’essai sert les octets de ce commit, puis la 1.2.5 et une version d’essai sur la même origine. Les tests comptent les rechargements automatiques dans Chromium et WebKit, vérifient les empreintes du cache et contrôlent la recherche, le guide et le lexique restaurés. Les scénarios antérieurs restent disponibles avec `194317b` pour la 1.2.3 et `9fbc729` pour la 1.2.2.
 
 ```powershell
-$env:RADIO_TERRAIN_PREVIOUS = '194317b5ff8d16c73a4ed37e499c4e94b90ced1c'
+$env:RADIO_TERRAIN_PREVIOUS = '0e04f09c0eccafb1b1a8c4e1336d432a0ce1d686'
 npm test
 ```
 

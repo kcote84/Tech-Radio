@@ -17,9 +17,11 @@ nav { margin-top: 18px; }
 #band-info::backdrop { background: rgb(5 13 20 / 75%); }
 #band-info h2 { margin: 0; font-size: 1.1rem; }
 
-.band-summary, .signal-heading, .signal-copy { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
-#signal-open { background: transparent; color: var(--mint); font-size: .9rem; }
-#signal-guide {
+.band-summary, .band-actions, .signal-heading, .signal-copy { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.band-summary, .band-actions { flex-wrap: wrap; }
+.band-actions { justify-content: start; }
+.band-actions button { background: transparent; color: var(--mint); font-size: .9rem; padding-inline: 10px; }
+#signal-guide, #glossary {
   width: min(44rem, calc(100% - 24px));
   max-height: calc(100% - 24px);
   overflow: auto;
@@ -29,12 +31,12 @@ nav { margin-top: 18px; }
   background: var(--card);
   color: var(--txt);
 }
-#signal-guide::backdrop { background: rgb(5 13 20 / 75%); }
+#signal-guide::backdrop, #glossary::backdrop { background: rgb(5 13 20 / 75%); }
 .signal-heading h2 { margin: 0; font-size: 1.25rem; }
 #signal-device { margin: 4px 0 16px; }
 .signal-layout { display: grid; gap: 16px; }
 .signal-layout > div { min-width: 0; }
-#signal-family {
+#signal-family, #glossary-category {
   width: 100%; min-height: 44px; font: inherit; padding: 8px;
   border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--txt);
 }
@@ -52,6 +54,23 @@ nav { margin-top: 18px; }
 #signal-sources ul { margin-top: 0; padding-inline: 30px 12px; }
 #signal-sources a { display: inline-block; padding-block: 5px; }
 .signal-note { border-top: 1px solid var(--border); padding-top: 10px; margin: 14px 0 0; }
+#glossary[open] { display: flex; flex-direction: column; }
+.glossary-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0 12px; }
+.glossary-controls label { font-size: .9rem; }
+#glossary-search { margin: 0; min-height: 44px; }
+#glossary-count { margin: 10px 0 6px; font-size: .85rem; }
+#glossary-results { min-height: 0; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
+#glossary-results h3 { margin: 0; padding-block: 9px; border-bottom: 1px solid var(--border); font-size: 1rem; }
+#glossary-results section + section { margin-top: 14px; }
+#glossary-results article { padding-block: 12px; border-bottom: 1px solid var(--border); }
+#glossary-results h4 { margin: 0 0 3px; color: var(--mint); font: 700 1.05rem ui-monospace, monospace; }
+#glossary-results [lang=en] { display: block; margin-top: 2px; color: var(--muted); font-size: .88rem; }
+#glossary-results p { margin: 5px 0 0; }
+#glossary-results a { display: inline-block; padding: 10px 2px; }
+@media (max-height: 460px) {
+  #glossary[open] { display: block; }
+  #glossary-results { overflow: visible; }
+}
 @media (min-width: 720px) {
   .signal-layout { grid-template-columns: minmax(12rem, 1fr) minmax(0, 1.8fr); gap: 24px; }
   #signal-family option { padding: 5px 2px; }

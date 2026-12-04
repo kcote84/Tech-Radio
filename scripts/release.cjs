@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const root = path.resolve(__dirname, '..');
-const assets = ['index.html', 'styles.css', 'install.js', 'data.js', 'app.js', 'compass.js', 'signal-data.js', 'signal.js', 'updates.js',
+const assets = ['index.html', 'styles.css', 'install.js', 'data.js', 'app.js', 'compass.js', 'signal-data.js', 'signal.js', 'glossary-data.js', 'glossary.js', 'updates.js',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const readAsset = file => fs.readFileSync(path.join(root, file));
 const digest = bytes => createHash('sha256').update(bytes).digest('base64');
